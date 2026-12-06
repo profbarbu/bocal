@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Générateur Bocal</title>
+    <title>Le Potier 1.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -214,17 +214,9 @@
         <!-- En-tête -->
         <div class="p-4 border-b border-slate-400/20 flex flex-col gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 aspect-square shrink-0 rounded-xl bg-gradient-to-br from-sky-400 via-teal-400 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
-                    <!-- Icône silhouette carrée d'un bocal/bouteille avec son couvercle -->
-                    <svg class="w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <rect x="7" y="3" width="10" height="3" rx="1" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6v1.5c0 .4-.3.8-.7 1l-1.6.8c-.7.3-1.2 1-1.2 1.8v7.7c0 1.2 1 2.2 2.2 2.2h9.6c1.2 0 2.2-1 2.2-2.2v-7.7c0-.8-.5-1.5-1.2-1.8l-1.6-.8c-.4-.2-.7-.6-.7-1V6"/>
-                        <path stroke-linecap="round" d="M5.5 13h13"/>
-                    </svg>
-                </div>
                 <div class="min-w-0">
-                    <h1 id="app-title" class="font-bold text-base leading-tight tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                        Générateur Bocal
+                    <h1 id="app-title" class="font-bold text-lg leading-tight tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                        Le Potier 1.0
                     </h1>
                     <p id="app-subtitle" class="text-xs text-slate-600 dark:text-slate-300/80">Conception paramétrique</p>
                 </div>
@@ -270,7 +262,7 @@
                             <span id="lbl-jar-height" class="text-slate-600 dark:text-slate-300">Hauteur du bocal</span>
                             <span id="val-jar-height" class="font-mono font-bold text-teal-700 dark:text-teal-300">95.0 mm</span>
                         </div>
-                        <input id="inp-jar-height" type="range" min="30" max="240" step="1" value="95" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-jar-height" type="range" min="20" max="240" step="1" value="95" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
                     </div>
                     <div>
                         <div class="flex justify-between text-xs mb-1">
@@ -384,9 +376,9 @@
                     <div>
                         <div class="flex justify-between text-xs mb-1">
                             <span id="lbl-clearance" class="text-slate-600 dark:text-slate-300">Jeu mécanique (tolérance 3D)</span>
-                            <span id="val-clearance" class="font-mono font-bold text-amber-600 dark:text-amber-300">0.35 mm</span>
+                            <span id="val-clearance" class="font-mono font-bold text-amber-600 dark:text-amber-300">0.80 mm</span>
                         </div>
-                        <input id="inp-clearance" type="range" min="0.15" max="0.80" step="0.05" value="0.35" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-clearance" type="range" min="0.15" max="1.50" step="0.05" value="0.80" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
                     </div>
                 </div>
             </div>
@@ -720,7 +712,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
-                    <h2 id="help-modal-title" class="font-bold text-base">Guide d'utilisation — Générateur Bocal</h2>
+                    <h2 id="help-modal-title" class="font-bold text-base">Guide d'utilisation — Le Potier 1.0</h2>
                 </div>
                 <button id="btn-close-help" type="button" class="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -736,46 +728,6 @@
             <div class="border-t border-slate-400/20 px-6 py-3.5 flex justify-end shrink-0">
                 <button id="btn-close-help-bottom" type="button" class="px-5 py-2 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 hover:from-sky-300 hover:to-teal-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
                     Compris
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODALE D'ACCUEIL À L'OUVERTURE (Liquid Glass) -->
-    <div id="welcome-modal" class="hidden fixed inset-0 bg-slate-950/45 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="liquid-glass rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden text-slate-900 dark:text-white">
-            <div class="flex items-center justify-between border-b border-slate-400/20 px-6 py-4 shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 aspect-square shrink-0 rounded-xl bg-gradient-to-br from-sky-400 via-teal-400 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
-                        <svg class="w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="7" y="3" width="10" height="3" rx="1" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6v1.5c0 .4-.3.8-.7 1l-1.6.8c-.7.3-1.2 1-1.2 1.8v7.7c0 1.2 1 2.2 2.2 2.2h9.6c1.2 0 2.2-1 2.2-2.2v-7.7c0-.8-.5-1.5-1.2-1.8l-1.6-.8c-.4-.2-.7-.6-.7-1V6"/>
-                            <path stroke-linecap="round" d="M5.5 13h13"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 id="welcome-modal-title" class="font-bold text-base leading-tight">Bienvenue dans Générateur Bocal</h2>
-                        <p id="welcome-modal-sub" class="text-[11px] text-slate-600 dark:text-slate-300">Outil de conception 3D paramétrique sans support</p>
-                    </div>
-                </div>
-                <button id="btn-close-welcome-x" type="button" class="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div id="welcome-modal-body" class="p-6 overflow-y-auto space-y-3.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                <!-- Contenu injecté dynamiquement selon la langue -->
-            </div>
-
-            <div class="border-t border-slate-400/20 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                    <input id="chk-welcome-dont-show" type="checkbox" class="rounded accent-teal-500">
-                    <span id="lbl-welcome-dont-show">Ne plus afficher au démarrage</span>
-                </label>
-                <button id="btn-close-welcome" type="button" class="px-5 py-2 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 hover:from-sky-300 hover:to-teal-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
-                    Commencer la création
                 </button>
             </div>
         </div>
@@ -819,23 +771,11 @@
 
         const translations = {
             fr: {
-                appTitle: 'Générateur Bocal',
+                appTitle: 'Le Potier 1.0',
                 appSubtitle: 'Conception paramétrique',
                 helpBtn: 'Aide',
-                helpTitle: 'Guide d\'utilisation — Générateur Bocal',
+                helpTitle: 'Guide d\'utilisation — Le Potier 1.0',
                 helpGotIt: 'Compris',
-                welcomeTitle: 'Bienvenue dans Générateur Bocal',
-                welcomeSub: 'Outil de conception 3D paramétrique prêt à imprimer',
-                welcomeDontShow: 'Ne plus afficher au démarrage',
-                welcomeStart: 'Commencer la création',
-                welcomeHtml: `
-                    <p><strong>Générateur Bocal</strong> crée des bocaux et couvercles vissables sur mesure, prêts pour l'<strong>impression 3D sans support</strong>.</p>
-                    <ul class="list-disc pl-4 space-y-1.5">
-                        <li><strong>Personnalisation complète :</strong> dimensions (volume en mL), jusqu'à 4 sections texturées, pas de vis ajustable et gravure texte ou logo <strong>.SVG</strong> sur le couvercle.</li>
-                        <li><strong>Aperçu 3D :</strong> vue éclatée, fermée, plateau 3D et coupe transversale.</li>
-                        <li><strong>Exportation :</strong> fichiers <strong>.STL</strong> (standard) ou <strong>.OBJ</strong> (multi-couleurs AMS).</li>
-                    </ul>
-                `,
                 helpHtml: `
                     <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
                         <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Vue d'ensemble</h3>
@@ -852,7 +792,7 @@
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Paramètres du filetage</h4>
-                            <p>Ajustez le nombre de tours, le pas de vis et la profondeur du filet. Le <strong>jeu mécanique</strong> (0,35 mm par défaut) applique automatiquement la tolérance entre le goulot et le couvercle pour garantir un vissage fluide après impression.</p>
+                            <p>Ajustez le nombre de tours, le pas de vis et la profondeur du filet. Le <strong>jeu mécanique</strong> (0,80 mm par défaut) applique automatiquement la tolérance entre le goulot et le couvercle pour garantir un vissage fluide après impression.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Style, texture & marquage du couvercle</h4>
@@ -938,23 +878,11 @@
                 closeBtn: 'Fermer'
             },
             en: {
-                appTitle: '3D Screw Jar Generator',
+                appTitle: 'Le Potier 1.0',
                 appSubtitle: 'Parametric Design',
                 helpBtn: 'Help',
-                helpTitle: 'User Guide — 3D Screw Jar Generator',
+                helpTitle: 'User Guide — Le Potier 1.0',
                 helpGotIt: 'Got it',
-                welcomeTitle: 'Welcome to 3D Screw Jar Generator',
-                welcomeSub: 'Parametric 3D design tool ready for printing',
-                welcomeDontShow: 'Do not show again on startup',
-                welcomeStart: 'Start Designing',
-                welcomeHtml: `
-                    <p><strong>3D Screw Jar Generator</strong> creates custom screw-top jars and threaded lids engineered for <strong>support-free 3D printing</strong>.</p>
-                    <ul class="list-disc pl-4 space-y-1.5">
-                        <li><strong>Full Customization:</strong> exact sizing (volume in mL), up to 4 textured sections, adjustable threads, and custom text or <strong>.SVG</strong> lid engraving.</li>
-                        <li><strong>3D Inspection:</strong> exploded, closed, print plate, and cross-section views.</li>
-                        <li><strong>Export:</strong> standard <strong>.STL</strong> or multi-color <strong>.OBJ</strong> (AMS) files.</li>
-                    </ul>
-                `,
                 helpHtml: `
                     <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
                         <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Overview</h3>
@@ -971,7 +899,7 @@
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Thread Parameters</h4>
-                            <p>Customize thread turns, pitch, and depth. The <strong>mechanical clearance</strong> (0.35 mm default) automatically offsets the lid thread so both parts screw together smoothly off the print bed.</p>
+                            <p>Customize thread turns, pitch, and depth. The <strong>mechanical clearance</strong> (0.80 mm default) automatically offsets the lid thread so both parts screw together smoothly off the print bed.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Lid Style, Texture & Top Marking</h4>
@@ -1057,23 +985,11 @@
                 closeBtn: 'Close'
             },
             pt: {
-                appTitle: 'Gerador de Pote 3D',
+                appTitle: 'Le Potier 1.0',
                 appSubtitle: 'Design Paramétrico',
                 helpBtn: 'Ajuda',
-                helpTitle: 'Guia de Uso — Gerador de Pote 3D',
+                helpTitle: 'Guia de Uso — Le Potier 1.0',
                 helpGotIt: 'Entendi',
-                welcomeTitle: 'Bem-vindo ao Gerador de Pote 3D',
-                welcomeSub: 'Ferramenta paramétrica pronta para impressão 3D',
-                welcomeDontShow: 'Não mostrar novamente ao iniciar',
-                welcomeStart: 'Começar a criar',
-                welcomeHtml: `
-                    <p>O <strong>Gerador de Pote 3D</strong> cria potes e tampas rosqueáveis sob medida para <strong>impressão 3D sem suportes</strong>.</p>
-                    <ul class="list-disc pl-4 space-y-1.5">
-                        <li><strong>Personalização completa:</strong> dimensões (volume em mL), até 4 seções texturizadas, rosca ajustável e texto ou logo <strong>.SVG</strong> na tampa.</li>
-                        <li><strong>Inspeção 3D:</strong> vistas explodida, fechada, mesa 3D e corte transversal.</li>
-                        <li><strong>Exportação:</strong> arquivos <strong>.STL</strong> (padrão) ou <strong>.OBJ</strong> (multicores AMS).</li>
-                    </ul>
-                `,
                 helpHtml: `
                     <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
                         <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Visão Geral</h3>
@@ -1090,7 +1006,7 @@
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Parâmetros da Rosca</h4>
-                            <p>Configure voltas, passo e profundidade da rosca. A <strong>folga mecânica</strong> (0,35 mm padrão) garante que a tampa rosqueie suavemente após a impressão.</p>
+                            <p>Configure voltas, passo e profundidade da rosca. A <strong>folga mecânica</strong> (0,80 mm padrão) garante que a tampa rosqueie suavemente após a impressão.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
                             <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Estilo e Gravação na Tampa</h4>
@@ -1541,7 +1457,7 @@
             return 0;
         }
 
-        // Profil de filetage trapézoïdal 45° (imprimable sans support)
+        // Profil de filetage trapézoïdal 45° à droite (vissage horaire standard, imprimable sans support)
         function getThreadProfile(theta, yRel, zoneH, pitch, depth) {
             if (yRel < 0 || yRel > zoneH || zoneH <= 0) return 0;
             // Fondu progressif aux extrémités du filet pour un engagement fluide
@@ -1550,7 +1466,10 @@
             if (yRel < fadeDist) env = yRel / fadeDist;
             else if (yRel > zoneH - fadeDist) env = (zoneH - yRel) / fadeDist;
 
-            const phase = ((yRel / pitch) - (theta / (Math.PI * 2))) % 1;
+            // Dans le repère (x = cos(theta), y = hauteur, z = sin(theta)), une rotation horaire vue de dessus
+            // correspond à une augmentation de theta. Pour que la crête monte quand on dévisse (anti-horaire, -theta),
+            // la phase doit additionner (yRel / pitch) + (theta / 2π).
+            const phase = ((yRel / pitch) + (theta / (Math.PI * 2))) % 1;
             const p = phase < 0 ? phase + 1 : phase;
 
             // Onde trapézoïdale symétrique
@@ -1823,36 +1742,23 @@
             const lidM = computeMeshMetrics(lidGeo);
 
             // Profil officiel Bambu Studio : "0.20mm Standard @BBL A1" / "@BBL A1M" (buse 0.40 mm)
-            // - Hauteur de couche : 0.20 mm (1ère couche : 0.20 mm)
-            // - Largeur de ligne : 0.42 mm (paroi ext. 0.42, paroi int. 0.45, remplissage 0.45)
-            // - Boucles de paroi : 2 murs (~0.87 mm d'épaisseur totale par face)
-            // - Coques : 4 couches inférieures (0.8 mm) + 5 couches supérieures (1.0 mm)
-            // - Remplissage standard : 15% (Grille / Gyroïde)
             const layerH = 0.20;
             const lineWidth = 0.42;
             const wallLoops = 2;
-            const wallThicknessPerSide = wallLoops * lineWidth; // ~0.84 mm par face
+            const wallThicknessPerSide = wallLoops * lineWidth;
             const infillDensity = 0.15;
 
             function slicePieceMetrics(m, pieceHeight) {
-                // Aire horizontale (fonds/dessus) vs aire verticale (parois)
-                // Pour un bocal/couvercle creux, la surface totale inclut paroi int., paroi ext., fond et dessus
                 const shellVol = Math.min(m.volumeMm3, m.areaMm2 * wallThicknessPerSide * 0.52);
                 const coreVol = Math.max(0, m.volumeMm3 - shellVol);
                 const infillVol = coreVol * infillDensity;
                 const totalExtrudedMm3 = shellVol + infillVol;
 
-                // Séparation parois externes (plus lentes pour la qualité : ~130 mm/s) vs internes/remplissage (~220 mm/s)
                 const outerWallVol = shellVol * 0.48;
                 const innerAndInfillVol = (shellVol * 0.52) + infillVol;
 
-                // Débits volumétriques réels tenant compte des accélérations A1 (10 000 mm/s²) sur trajectoires courbes/filetées :
-                // - Paroi externe + filetages/textures : ~7.5 mm³/s effectif (vitesse moyenne ~90 mm/s sur petits segments)
-                // - Paroi interne + remplissage 15% : ~14.5 mm³/s effectif (vitesse moyenne ~170 mm/s)
-                // - 1ère couche lente (50 mm/s) : ~25 sec supplémentaires
                 const extrusionTimeSec = (outerWallVol / 7.5) + (innerAndInfillVol / 14.5) + 25;
 
-                // Temps de changement de couche, rétractions (Z-hop) et déplacements rapides (500 mm/s)
                 const layers = Math.ceil(pieceHeight / layerH);
                 const travelAndLayerSec = layers * 0.65;
 
@@ -1870,12 +1776,8 @@
             const lidGrams = lidStats.plasticMm3 * plaDensityGPerMm3;
             const totalGrams = jarGrams + lidGrams;
 
-            // Séquence de préparation standard Bambu Lab A1 / A1 Mini :
-            // Chauffage plateau + buse, nivellement auto rapide, purge et calibration de débit dynamique = ~6 min 30 s
             const prepSeconds = 390;
 
-            // Si imprimé en mode Plateau 3D, les 2 pièces sont imprimées simultanément (1 seule préparation + léger temps de déplacement inter-pièces)
-            // Sinon, on additionne le temps total d'impression des deux pièces avec une séquence de démarrage
             const interPartTravelSec = currentViewMode === 'plate' ? Math.ceil(Math.min(jarHeight, actualLidH) / layerH) * 0.35 : 0;
             const totalSeconds = prepSeconds + jarStats.printSeconds + lidStats.printSeconds + interPartTravelSec;
             const totalMinutes = totalSeconds / 60;
@@ -1883,7 +1785,7 @@
             const weightEl = document.getElementById('est-weight');
             const timeEl = document.getElementById('est-time');
             const costEl = document.getElementById('est-cost');
-            const costPerKg = 20.0; // 20 $ / kg = 0.02 $ / g
+            const costPerKg = 20.0;
             const totalCost = (totalGrams / 1000) * costPerKg;
 
             if (weightEl) {
@@ -1906,7 +1808,6 @@
             const posAttr = geom.attributes.position;
             const indexAttr = geom.index;
 
-            // Repère orthonormé 2D sur le plan de coupe (normal = plane.normal, point d'origine = -plane.constant * normal)
             const n = plane.normal.clone().normalize();
             const origin = n.clone().multiplyScalar(-plane.constant);
             const upRef = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
@@ -1951,7 +1852,6 @@
                 const dB = plane.distanceToPoint(vB);
                 const dC = plane.distanceToPoint(vC);
 
-                // Ignorer les triangles entièrement d'un côté du plan
                 if ((dA > 0 && dB > 0 && dC > 0) || (dA < 0 && dB < 0 && dC < 0)) continue;
 
                 const pts = [];
@@ -1970,7 +1870,6 @@
 
             if (segments.length < 3) return new THREE.BufferGeometry();
 
-            // Chaîner les segments en boucles fermées (contours extérieurs + trous intérieurs)
             const used = new Uint8Array(segments.length);
             const loops = [];
             const epsSq = 1e-4;
@@ -2008,7 +1907,6 @@
                 }
             }
 
-            // Construire les formes 2D (ShapeUtils) avec détection automatique des trous
             const parsedLoops = loops.map(pts => {
                 const vecs = pts.map(p => new THREE.Vector2(p.u, p.v));
                 const area = THREE.ShapeUtils.area(vecs);
@@ -2022,7 +1920,6 @@
                 return { vecs, absArea: Math.abs(area), minX, maxX, minY, maxY };
             }).filter(l => l.absArea > 0.05);
 
-            // Trier du plus grand contour au plus petit
             parsedLoops.sort((a, b) => b.absArea - a.absArea);
 
             function isPointInPoly(pt, poly) {
@@ -2062,7 +1959,6 @@
             if (shapes.length === 0) return new THREE.BufferGeometry();
 
             const shapeGeom = new THREE.ShapeGeometry(shapes);
-            // Replacer les sommets 2D (u, v) dans l'espace 3D sur le plan de coupe orienté
             const sPos = shapeGeom.attributes.position;
             const sUv = shapeGeom.attributes.uv;
             const pWorld = new THREE.Vector3();
@@ -2302,7 +2198,7 @@
                             rIn = rIn * (1 - t) + neckInnerRadius * t;
                         }
                     } else {
-                        // Goulot fileté
+                        // Goulot fileté (pas à droite standard)
                         const yNeck = y - bodyHeight;
                         const yThreadStart = (neckHeight - effectiveThreadZoneH) / 2;
                         const threadDisp = getThreadProfile(theta, yNeck - yThreadStart, effectiveThreadZoneH, effectivePitch, effectiveThreadDepth);
@@ -2641,11 +2537,6 @@
             document.getElementById('help-modal-title').textContent = t('helpTitle');
             document.getElementById('help-modal-body').innerHTML = t('helpHtml');
             document.getElementById('btn-close-help-bottom').textContent = t('helpGotIt');
-            document.getElementById('welcome-modal-title').textContent = t('welcomeTitle');
-            document.getElementById('welcome-modal-sub').textContent = t('welcomeSub');
-            document.getElementById('welcome-modal-body').innerHTML = t('welcomeHtml');
-            document.getElementById('lbl-welcome-dont-show').textContent = t('welcomeDontShow');
-            document.getElementById('btn-close-welcome').textContent = t('welcomeStart');
             document.getElementById('lbl-prefs-btn').textContent = t('prefsBtn');
             document.getElementById('sec1-title').textContent = t('sec1Title')(state.unit);
             document.getElementById('sec2-title').textContent = t('sec2Title');
@@ -3089,22 +2980,6 @@
             if (e.target === helpModal) helpModal.classList.add('hidden');
         });
 
-        // Popup d'accueil à l'ouverture
-        const welcomeModal = document.getElementById('welcome-modal');
-        function closeWelcomeModal() {
-            welcomeModal.classList.add('hidden');
-            try {
-                if (document.getElementById('chk-welcome-dont-show').checked) {
-                    localStorage.setItem('bocal3d_hide_welcome', '1');
-                }
-            } catch (e) {}
-        }
-        document.getElementById('btn-close-welcome').addEventListener('click', closeWelcomeModal);
-        document.getElementById('btn-close-welcome-x').addEventListener('click', closeWelcomeModal);
-        welcomeModal.addEventListener('click', (e) => {
-            if (e.target === welcomeModal) closeWelcomeModal();
-        });
-
         document.getElementById('pref-theme').addEventListener('change', (e) => {
             state.theme = e.target.value;
             applyTheme();
@@ -3152,13 +3027,6 @@
             refreshLabelsAndValues();
             generateModels();
             animate();
-            let hideWelcome = false;
-            try {
-                hideWelcome = localStorage.getItem('bocal3d_hide_welcome') === '1';
-            } catch (e) {}
-            if (!hideWelcome) {
-                welcomeModal.classList.remove('hidden');
-            }
         };
     </script>
 </body>

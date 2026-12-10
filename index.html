@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le Potier 1.0</title>
+    <title>Le Potier 1.0 — Studio CAD 3D</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,43 +13,47 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@700;800&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:wght@700&family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Polices de gravure 3D uniquement ; l'interface utilise la pile typographique système Apple (-apple-system / SF Pro) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Open+Sans:wght@700;800&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:wght@700&family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --accent: #0d9488;
             --accent-hover: #0f766e;
+            --system-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --system-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
         body {
-            font-family: 'Montserrat', sans-serif;
+            font-family: var(--system-font);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
             margin: 0;
             overflow: hidden;
         }
-        /* Arrière-plan atmosphérique macOS Liquid Glass */
+        .font-mono-tabular {
+            font-family: var(--system-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Arrière-plan atmosphérique macOS sobre (Apple HIG : Materials & Color) */
         .macos-wallpaper {
-            background-color: #eef2f9;
+            background-color: #e9eef5;
         }
         body:not(.theme-light) .macos-wallpaper,
         body:not(.theme-light) {
-            background-color: #070b14;
+            background-color: #090d16;
         }
         body.theme-light {
-            background-color: #eef2f9;
+            background-color: #e9eef5;
         }
 
-        /* Vagues floues animées en arrière-plan */
+        /* Ondes ambiantes subtiles et respectueuses de prefers-reduced-motion */
         @keyframes waveFloat1 {
-            0%, 100% { transform: translate3d(-12%, -8%, 0) rotate(0deg) scale(1); }
-            33% { transform: translate3d(24%, 14%, 0) rotate(22deg) scale(1.18); }
-            66% { transform: translate3d(6%, 26%, 0) rotate(-14deg) scale(0.94); }
+            0%, 100% { transform: translate3d(-8%, -6%, 0) scale(1); }
+            50% { transform: translate3d(14%, 10%, 0) scale(1.1); }
         }
         @keyframes waveFloat2 {
-            0%, 100% { transform: translate3d(10%, 8%, 0) rotate(0deg) scale(1.08); }
-            33% { transform: translate3d(-26%, -12%, 0) rotate(-25deg) scale(0.92); }
-            66% { transform: translate3d(-10%, 22%, 0) rotate(18deg) scale(1.15); }
-        }
-        @keyframes waveFloat3 {
-            0%, 100% { transform: translate3d(-10%, 10%, 0) rotate(-8deg) scale(1); }
-            50% { transform: translate3d(22%, -24%, 0) rotate(24deg) scale(1.2); }
+            0%, 100% { transform: translate3d(8%, 6%, 0) scale(1.05); }
+            50% { transform: translate3d(-14%, -8%, 0) scale(0.95); }
         }
         .bg-wave-layer {
             position: fixed;
@@ -60,131 +64,150 @@
         }
         .bg-wave {
             position: absolute;
-            border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%;
-            filter: blur(55px);
+            border-radius: 50%;
+            filter: blur(75px);
             will-change: transform;
         }
         .bg-wave-1 {
-            top: -12%;
-            left: -8%;
+            top: -15%;
+            left: -10%;
+            width: 52vw;
+            height: 52vw;
+            min-width: 360px;
+            min-height: 360px;
+            background: radial-gradient(circle, rgba(13, 148, 136, 0.28), rgba(2, 132, 199, 0.14) 70%, transparent);
+            animation: waveFloat1 18s ease-in-out infinite;
+        }
+        .bg-wave-2 {
+            bottom: -15%;
+            right: -10%;
             width: 56vw;
             height: 56vw;
             min-width: 380px;
             min-height: 380px;
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.46), rgba(20, 184, 166, 0.42));
-            animation: waveFloat1 11s ease-in-out infinite;
-        }
-        .bg-wave-2 {
-            top: 12%;
-            right: -10%;
-            width: 60vw;
-            height: 52vw;
-            min-width: 400px;
-            min-height: 360px;
-            background: linear-gradient(225deg, rgba(147, 51, 234, 0.44), rgba(37, 99, 235, 0.44));
-            animation: waveFloat2 13s ease-in-out infinite;
-        }
-        .bg-wave-3 {
-            bottom: -16%;
-            left: 12%;
-            width: 64vw;
-            height: 48vw;
-            min-width: 420px;
-            min-height: 340px;
-            background: linear-gradient(45deg, rgba(13, 148, 136, 0.44), rgba(79, 70, 229, 0.42));
-            animation: waveFloat3 15s ease-in-out infinite;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.24), rgba(99, 102, 241, 0.12) 70%, transparent);
+            animation: waveFloat2 22s ease-in-out infinite;
         }
         body.theme-light .bg-wave-1 {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.58), rgba(20, 184, 166, 0.52));
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.34), rgba(56, 189, 248, 0.18) 70%, transparent);
         }
         body.theme-light .bg-wave-2 {
-            background: linear-gradient(225deg, rgba(168, 85, 247, 0.48), rgba(59, 130, 246, 0.54));
-        }
-        body.theme-light .bg-wave-3 {
-            background: linear-gradient(45deg, rgba(16, 185, 129, 0.52), rgba(99, 102, 241, 0.48));
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.26), rgba(129, 140, 248, 0.16) 70%, transparent);
         }
 
-        /* Surfaces Liquid Glass Givrées */
+        @media (prefers-reduced-motion: reduce) {
+            .bg-wave {
+                animation: none !important;
+            }
+            .accordion-arrow {
+                transition: none !important;
+            }
+        }
+
+        /* Matériau Liquid Glass (Apple HIG : contraste élevé ≥ 4.5:1 et séparation nette des plans) */
         .liquid-glass {
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.38) 100%);
-            backdrop-filter: blur(38px) saturate(205%) contrast(108%);
-            -webkit-backdrop-filter: blur(38px) saturate(205%) contrast(108%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow:
-                0 20px 44px -8px rgba(0, 0, 0, 0.55),
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.28),
-                inset 0 -1px 1px 0 rgba(255, 255, 255, 0.08);
-        }
-        body.theme-light .liquid-glass {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.36) 100%);
-            backdrop-filter: blur(36px) saturate(210%) contrast(106%);
-            -webkit-backdrop-filter: blur(36px) saturate(210%) contrast(106%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow:
-                0 16px 40px -8px rgba(15, 23, 42, 0.12),
-                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
-                inset 0 -1px 1px 0 rgba(255, 255, 255, 0.4);
-        }
-
-        .liquid-glass-subtle {
-            background: linear-gradient(160deg, rgba(51, 65, 85, 0.44) 0%, rgba(15, 23, 42, 0.30) 100%);
-            backdrop-filter: blur(28px) saturate(195%);
-            -webkit-backdrop-filter: blur(28px) saturate(195%);
+            background: linear-gradient(155deg, rgba(22, 30, 46, 0.78) 0%, rgba(13, 19, 32, 0.72) 100%);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.16);
             box-shadow:
-                0 8px 24px -4px rgba(0, 0, 0, 0.35),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.20);
+                0 24px 48px -12px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
         }
-        body.theme-light .liquid-glass-subtle {
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.28) 100%);
-            backdrop-filter: blur(28px) saturate(195%);
-            -webkit-backdrop-filter: blur(28px) saturate(195%);
-            border: 1px solid rgba(255, 255, 255, 0.72);
+        body.theme-light .liquid-glass {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.72) 100%);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.92);
             box-shadow:
-                0 6px 20px -4px rgba(15, 23, 42, 0.06),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+                0 20px 44px -12px rgba(15, 23, 42, 0.14),
+                inset 0 1px 0 0 rgba(255, 255, 255, 1);
         }
 
+        /* Groupes d'inspecteur macOS (Apple HIG : Inset Grouped List) */
+        .inspector-group {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        }
+        body.theme-light .inspector-group {
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Pilules flottantes (HUD du canevas 3D) */
         .liquid-pill {
-            background: linear-gradient(180deg, rgba(51, 65, 85, 0.62) 0%, rgba(30, 41, 59, 0.42) 100%);
-            backdrop-filter: blur(22px) saturate(190%);
-            -webkit-backdrop-filter: blur(22px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(20, 28, 44, 0.76);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow:
-                0 6px 16px rgba(0, 0, 0, 0.32),
-                inset 0 1px 0 rgba(255, 255, 255, 0.24);
+                0 8px 20px rgba(0, 0, 0, 0.36),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         body.theme-light .liquid-pill {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.48) 100%);
-            backdrop-filter: blur(22px) saturate(190%);
-            -webkit-backdrop-filter: blur(22px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(20px) saturate(190%);
+            -webkit-backdrop-filter: blur(20px) saturate(190%);
+            border: 1px solid rgba(15, 23, 42, 0.10);
             box-shadow:
-                0 4px 12px rgba(15, 23, 42, 0.07),
+                0 6px 18px rgba(15, 23, 42, 0.08),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .liquid-input {
-            background-color: rgba(15, 23, 42, 0.55);
+            background-color: rgba(15, 23, 42, 0.65);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: #f8fafc;
         }
         body.theme-light .liquid-input {
-            background-color: rgba(255, 255, 255, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(15, 23, 42, 0.14);
             color: #0f172a;
         }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        /* Focus Ring accessible conforme HIG */
+        button:focus-visible, select:focus-visible, input:focus-visible {
+            outline: 2px solid #14b8a6;
+            outline-offset: 2px;
+        }
+
+        /* Custom Scrollbar discrète */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
 
+        /* Curseurs ergonomiques macOS */
         input[type="range"] {
-            accent-color: #14b8a6;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
             cursor: pointer;
+            height: 20px;
         }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.32);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+            margin-top: -6px;
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
         .accordion-content {
             display: none;
         }
@@ -192,133 +215,163 @@
             display: block;
         }
         .accordion-arrow {
-            transition: transform 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
         }
         .accordion-arrow.open {
             transform: rotate(180deg);
         }
     </style>
 </head>
-<body class="macos-wallpaper text-slate-900 dark:text-slate-50 flex flex-col md:flex-row h-screen w-screen overflow-hidden select-none p-2.5 sm:p-3.5 gap-3 transition-colors duration-300 relative">
+<body class="macos-wallpaper text-slate-900 dark:text-slate-50 flex flex-col md:flex-row h-screen w-screen overflow-hidden select-none p-2.5 sm:p-3.5 gap-3 transition-colors duration-200 relative">
 
-    <!-- Arrière-plan de vagues floues animées -->
+    <!-- Arrière-plan atmosphérique subtil -->
     <div class="bg-wave-layer" aria-hidden="true">
         <div class="bg-wave bg-wave-1"></div>
         <div class="bg-wave bg-wave-2"></div>
-        <div class="bg-wave bg-wave-3"></div>
     </div>
 
-    <!-- PANNEAU LATÉRAL DE CONTRÔLE (Liquid Glass) -->
-    <aside class="relative z-10 w-full md:w-[390px] lg:w-[420px] h-[52vh] md:h-full liquid-glass rounded-3xl flex flex-col overflow-hidden shrink-0">
+    <!-- INSPECTEUR LATÉRAL (macOS Sidebar / Inspector) -->
+    <aside aria-label="Inspecteur paramétrique" class="relative z-10 w-full md:w-[390px] lg:w-[416px] h-[52vh] md:h-full liquid-glass rounded-[26px] flex flex-col overflow-hidden shrink-0">
         
-        <!-- En-tête -->
-        <div class="p-4 border-b border-slate-400/20 flex flex-col gap-3 shrink-0">
-            <div class="flex items-center gap-3 min-w-0">
+        <!-- Barre d'outils supérieure (macOS Window Titlebar) -->
+        <header class="px-4 pt-3.5 pb-3 border-b border-slate-500/15 flex flex-col gap-2.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <h1 id="app-title" class="font-bold text-lg leading-tight tracking-tight text-slate-900 dark:text-white flex items-baseline gap-1.5">
+                    <h1 id="app-title" class="font-semibold text-[15px] leading-tight tracking-tight text-slate-900 dark:text-white flex items-baseline gap-1.5">
                         <span>Le Potier</span>
-                        <span class="text-xs font-normal text-slate-600 dark:text-slate-300/80">1.0</span>
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1.0</span>
                     </h1>
+                    <p id="app-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Studio de conception CAD 3D</p>
+                </div>
+
+                <!-- Actions utilitaires accessibles (cibles ≥ 36px) -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-reset-all" type="button" class="liquid-pill w-9 h-9 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center justify-center" title="Réinitialiser les paramètres" aria-label="Réinitialiser les paramètres">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
+                    <button id="btn-help" type="button" class="liquid-pill h-9 px-3 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center justify-center gap-1.5 text-xs font-medium">
+                        <svg class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="lbl-help-btn">Aide</span>
+                    </button>
+                    <button id="btn-prefs" type="button" class="liquid-pill h-9 px-3 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition flex items-center justify-center gap-1.5 text-xs font-medium">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="lbl-prefs-btn">Réglages</span>
+                    </button>
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button id="btn-help" class="liquid-pill px-3 py-2 rounded-full hover:bg-white/80 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-100 transition flex items-center justify-center gap-1.5 text-xs font-semibold" title="Aide">
-                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span id="lbl-help-btn">Aide</span>
-                </button>
-                <button id="btn-prefs" class="liquid-pill px-3 py-2 rounded-full hover:bg-white/80 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-100 transition flex items-center justify-center gap-1.5 text-xs font-semibold" title="Préférences">
-                    <svg class="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                    <span id="lbl-prefs-btn">Préférences</span>
-                </button>
-            </div>
-        </div>
 
-        <!-- Contenu défilant des paramètres (Accordéons fermés par défaut) -->
-        <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+            <!-- Sélecteur de préréglages rapides (Apple HIG : point de départ immédiat) -->
+            <div class="flex items-center gap-2">
+                <label for="inp-preset" id="lbl-preset" class="text-[11px] font-medium text-slate-600 dark:text-slate-300 shrink-0">Modèle :</label>
+                <select id="inp-preset" class="flex-1 h-8 px-2.5 rounded-lg liquid-input text-xs font-medium focus:outline-none">
+                    <option value="custom">Pot Classique (70 × 95 mm)</option>
+                    <option value="spice">Pot à Épices Cannelé (52 × 82 mm)</option>
+                    <option value="coffee">Boîte à Café Hermétique (105 × 145 mm)</option>
+                    <option value="cosmetic">Pot Cosmétique Bas (68 × 46 mm)</option>
+                    <option value="amphora">Amphore Décorative (84 × 125 mm)</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Contenu défilant des paramètres (1re section ouverte par défaut pour une découverte immédiate) -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
 
             <!-- 1. DIMENSIONS GÉNÉRALES -->
-            <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-                <button type="button" class="accordion-trigger w-full p-3.5 flex items-center justify-between text-left font-semibold text-sm text-slate-900 dark:text-white hover:bg-white/30 dark:hover:bg-white/5 transition" data-target="sec-1">
-                    <span id="sec1-title">1. Dimensions générales (MM)</span>
-                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <section class="inspector-group rounded-2xl overflow-hidden">
+                <button type="button" aria-expanded="true" aria-controls="sec-1" class="accordion-trigger w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-[13px] text-slate-900 dark:text-white hover:bg-slate-500/5 transition" data-target="sec-1">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                        <span id="sec1-title">1. Dimensions générales (MM)</span>
+                    </span>
+                    <svg class="accordion-arrow open w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="sec-1" class="accordion-content px-3.5 pb-4 pt-2 space-y-3 border-t border-slate-400/20">
+                <div id="sec-1" class="accordion-content open px-3.5 pb-3.5 pt-2.5 space-y-2.5 border-t border-slate-500/15">
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-diameter" class="text-slate-600 dark:text-slate-300">Diamètre extérieur</span>
-                            <span id="val-diameter" class="font-mono font-bold text-teal-700 dark:text-teal-300">70.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-diameter" id="lbl-diameter" class="text-slate-700 dark:text-slate-200 font-medium">Diamètre extérieur</label>
+                            <span id="val-diameter" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">70.0 mm</span>
                         </div>
-                        <input id="inp-diameter" type="range" min="30" max="180" step="1" value="70" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-diameter" type="range" min="30" max="180" step="1" value="70" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-jar-height" class="text-slate-600 dark:text-slate-300">Hauteur du bocal</span>
-                            <span id="val-jar-height" class="font-mono font-bold text-teal-700 dark:text-teal-300">95.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-jar-height" id="lbl-jar-height" class="text-slate-700 dark:text-slate-200 font-medium">Hauteur du bocal</label>
+                            <span id="val-jar-height" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">95.0 mm</span>
                         </div>
-                        <input id="inp-jar-height" type="range" min="20" max="240" step="1" value="95" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-jar-height" type="range" min="20" max="240" step="1" value="95" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-wall" class="text-slate-600 dark:text-slate-300">Épaisseur des parois</span>
-                            <span id="val-wall" class="font-mono font-bold text-teal-700 dark:text-teal-300">2.4 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-wall" id="lbl-wall" class="text-slate-700 dark:text-slate-200 font-medium">Épaisseur des parois</label>
+                            <span id="val-wall" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">2.4 mm</span>
                         </div>
-                        <input id="inp-wall" type="range" min="1.2" max="6.0" step="0.2" value="2.4" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-wall" type="range" min="1.2" max="6.0" step="0.2" value="2.4" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-lid-height" class="text-slate-600 dark:text-slate-300">Hauteur du couvercle</span>
-                            <span id="val-lid-height" class="font-mono font-bold text-teal-700 dark:text-teal-300">18.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-lid-height" id="lbl-lid-height" class="text-slate-700 dark:text-slate-200 font-medium">Hauteur du couvercle</label>
+                            <span id="val-lid-height" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">18.0 mm</span>
                         </div>
-                        <input id="inp-lid-height" type="range" min="10" max="45" step="1" value="18" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-lid-height" type="range" min="10" max="45" step="1" value="18" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-base-bevel" class="text-slate-600 dark:text-slate-300">Biseau à la base du bocal</span>
-                            <span id="val-base-bevel" class="font-mono font-bold text-teal-700 dark:text-teal-300">1.5 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-base-bevel" id="lbl-base-bevel" class="text-slate-700 dark:text-slate-200 font-medium">Biseau à la base du bocal</label>
+                            <span id="val-base-bevel" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">1.5 mm</span>
                         </div>
-                        <input id="inp-base-bevel" type="range" min="0" max="8" step="0.5" value="1.5" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-base-bevel" type="range" min="0" max="8" step="0.5" value="1.5" class="w-full">
                     </div>
 
                     <!-- Dimensions intérieures calculées en direct -->
-                    <div class="mt-2 p-3 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5 text-[11px]">
-                        <div id="lbl-inner-dims-title" class="font-bold text-teal-700 dark:text-teal-300 flex items-center justify-between">
+                    <div class="mt-1 p-3 rounded-xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15 space-y-1.5 text-[11px]">
+                        <div id="lbl-inner-dims-title" class="font-semibold text-teal-700 dark:text-teal-300 flex items-center justify-between">
                             <span>Dimensions intérieures utiles</span>
+                            <span id="val-total-assembled" class="font-mono-tabular text-[10px] text-slate-500 dark:text-slate-400">H. fermé : 97.4 mm</span>
                         </div>
                         <div class="flex justify-between">
                             <span id="lbl-inner-width" class="text-slate-600 dark:text-slate-300">Largeur intérieure (corps / col)</span>
-                            <span id="val-inner-width" class="font-mono font-semibold text-slate-900 dark:text-white">65.2 / 56.9 mm</span>
+                            <span id="val-inner-width" class="font-mono-tabular font-semibold text-slate-900 dark:text-white">65.2 / 56.9 mm</span>
                         </div>
                         <div class="flex justify-between">
                             <span id="lbl-inner-height" class="text-slate-600 dark:text-slate-300">Hauteur intérieure</span>
-                            <span id="val-inner-height" class="font-mono font-semibold text-slate-900 dark:text-white">92.6 mm</span>
+                            <span id="val-inner-height" class="font-mono-tabular font-semibold text-slate-900 dark:text-white">92.6 mm</span>
                         </div>
                         <div class="flex justify-between">
                             <span id="lbl-inner-volume" class="text-slate-600 dark:text-slate-300">Volume disponible</span>
-                            <span id="val-inner-volume" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">305 mL</span>
+                            <span id="val-inner-volume" class="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-400">305 mL</span>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- 2. SILHOUETTE & SECTIONS -->
-            <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-                <button type="button" class="accordion-trigger w-full p-3.5 flex items-center justify-between text-left font-semibold text-sm text-slate-900 dark:text-white hover:bg-white/30 dark:hover:bg-white/5 transition" data-target="sec-2">
-                    <span id="sec2-title">2. Silhouette & sections</span>
-                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <section class="inspector-group rounded-2xl overflow-hidden">
+                <button type="button" aria-expanded="false" aria-controls="sec-2" class="accordion-trigger w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-[13px] text-slate-900 dark:text-white hover:bg-slate-500/5 transition" data-target="sec-2">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                        <span id="sec2-title">2. Silhouette & sections</span>
+                    </span>
+                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="sec-2" class="accordion-content px-3.5 pb-4 pt-2 space-y-3 border-t border-slate-400/20">
+                <div id="sec-2" class="accordion-content px-3.5 pb-3.5 pt-2.5 space-y-3 border-t border-slate-500/15">
                     <div>
-                        <label id="lbl-silhouette" class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Silhouette globale</label>
-                        <select id="inp-silhouette" class="w-full p-2 rounded-xl liquid-input text-xs font-medium focus:outline-none focus:border-teal-500">
+                        <label for="inp-silhouette" id="lbl-silhouette" class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Silhouette globale</label>
+                        <select id="inp-silhouette" class="w-full h-9 px-2.5 rounded-xl liquid-input text-xs font-medium focus:outline-none">
                             <option value="cylinder">Cylindre droit</option>
                             <option value="amphora">Amphore / Bombé</option>
                             <option value="hourglass">Sablier / Cintré</option>
@@ -327,85 +380,95 @@
                         </select>
                     </div>
                     <div id="silhouette-amp-wrap" class="hidden">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-sil-amp" class="text-slate-600 dark:text-slate-300">Amplitude de la courbure</span>
-                            <span id="val-sil-amp" class="font-mono font-bold text-teal-700 dark:text-teal-300">6.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-sil-amp" id="lbl-sil-amp" class="text-slate-700 dark:text-slate-200 font-medium">Amplitude de la courbure</label>
+                            <span id="val-sil-amp" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">6.0 mm</span>
                         </div>
-                        <input id="inp-sil-amp" type="range" min="1" max="20" step="0.5" value="6" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-sil-amp" type="range" min="1" max="20" step="0.5" value="6" class="w-full">
                     </div>
 
                     <div id="sections-container" class="space-y-2.5"></div>
 
-                    <button id="btn-add-section" type="button" class="w-full py-2 px-3 rounded-full liquid-pill hover:bg-white/80 dark:hover:bg-slate-700/70 text-xs font-semibold text-teal-700 dark:text-teal-300 flex items-center justify-center gap-1.5 transition">
+                    <button id="btn-add-section" type="button" class="w-full min-h-[38px] py-2 px-3 rounded-full liquid-pill hover:bg-white dark:hover:bg-slate-700 text-xs font-semibold text-teal-700 dark:text-teal-300 flex items-center justify-center gap-1.5 transition">
                         <span>+</span>
                         <span id="lbl-add-section">Ajouter une section</span>
                     </button>
                 </div>
-            </div>
+            </section>
 
             <!-- 3. PARAMÈTRES DU FILETAGE -->
-            <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-                <button type="button" class="accordion-trigger w-full p-3.5 flex items-center justify-between text-left font-semibold text-sm text-slate-900 dark:text-white hover:bg-white/30 dark:hover:bg-white/5 transition" data-target="sec-3">
-                    <span id="sec3-title">3. Paramètres du filetage</span>
-                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <section class="inspector-group rounded-2xl overflow-hidden">
+                <button type="button" aria-expanded="false" aria-controls="sec-3" class="accordion-trigger w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-[13px] text-slate-900 dark:text-white hover:bg-slate-500/5 transition" data-target="sec-3">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                        </svg>
+                        <span id="sec3-title">3. Paramètres du filetage</span>
+                    </span>
+                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="sec-3" class="accordion-content px-3.5 pb-4 pt-2 space-y-3 border-t border-slate-400/20">
+                <div id="sec-3" class="accordion-content px-3.5 pb-3.5 pt-2.5 space-y-2.5 border-t border-slate-500/15">
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-turns" class="text-slate-600 dark:text-slate-300">Nombre de tours</span>
-                            <span id="val-turns" class="font-mono font-bold text-teal-700 dark:text-teal-300">1.75 tours</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-turns" id="lbl-turns" class="text-slate-700 dark:text-slate-200 font-medium">Nombre de tours</label>
+                            <span id="val-turns" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">1.75 tours</span>
                         </div>
-                        <input id="inp-turns" type="range" min="0.75" max="4" step="0.25" value="1.75" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-turns" type="range" min="0.75" max="4" step="0.25" value="1.75" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-pitch" class="text-slate-600 dark:text-slate-300">Pas de vis (espacement)</span>
-                            <span id="val-pitch" class="font-mono font-bold text-teal-700 dark:text-teal-300">4.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-pitch" id="lbl-pitch" class="text-slate-700 dark:text-slate-200 font-medium">Pas de vis (espacement)</label>
+                            <span id="val-pitch" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">4.0 mm</span>
                         </div>
-                        <input id="inp-pitch" type="range" min="2.0" max="8.0" step="0.2" value="4.0" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-pitch" type="range" min="2.0" max="8.0" step="0.2" value="4.0" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-thread-depth" class="text-slate-600 dark:text-slate-300">Profondeur du filet</span>
-                            <span id="val-thread-depth" class="font-mono font-bold text-teal-700 dark:text-teal-300">1.4 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-thread-depth" id="lbl-thread-depth" class="text-slate-700 dark:text-slate-200 font-medium">Profondeur du filet</label>
+                            <span id="val-thread-depth" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">1.4 mm</span>
                         </div>
-                        <input id="inp-thread-depth" type="range" min="0.6" max="3.0" step="0.1" value="1.4" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-thread-depth" type="range" min="0.6" max="3.0" step="0.1" value="1.4" class="w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-clearance" class="text-slate-600 dark:text-slate-300">Jeu mécanique (tolérance 3D)</span>
-                            <span id="val-clearance" class="font-mono font-bold text-amber-600 dark:text-amber-300">0.80 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-clearance" id="lbl-clearance" class="text-slate-700 dark:text-slate-200 font-medium">Jeu mécanique (tolérance 3D)</label>
+                            <span id="val-clearance" class="font-mono-tabular font-semibold text-amber-700 dark:text-amber-300">0.80 mm</span>
                         </div>
-                        <input id="inp-clearance" type="range" min="0.15" max="1.50" step="0.05" value="0.80" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-clearance" type="range" min="0.15" max="1.50" step="0.05" value="0.80" class="w-full">
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- 4. STYLE & TEXTURE DU COUVERCLE -->
-            <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-                <button type="button" class="accordion-trigger w-full p-3.5 flex items-center justify-between text-left font-semibold text-sm text-slate-900 dark:text-white hover:bg-white/30 dark:hover:bg-white/5 transition" data-target="sec-4">
-                    <span id="sec4-title">4. Style & texture du couvercle</span>
-                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <section class="inspector-group rounded-2xl overflow-hidden">
+                <button type="button" aria-expanded="false" aria-controls="sec-4" class="accordion-trigger w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-[13px] text-slate-900 dark:text-white hover:bg-slate-500/5 transition" data-target="sec-4">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                        </svg>
+                        <span id="sec4-title">4. Style & texture du couvercle</span>
+                    </span>
+                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="sec-4" class="accordion-content px-3.5 pb-4 pt-2 space-y-3 border-t border-slate-400/20">
-                    <div class="flex items-center justify-between">
-                        <span id="lbl-lid-color" class="text-xs text-slate-600 dark:text-slate-300">Couleur du couvercle</span>
-                        <input id="inp-lid-color" type="color" value="#14b8a6" class="w-8 h-7 rounded-lg cursor-pointer border-0 bg-transparent">
+                <div id="sec-4" class="accordion-content px-3.5 pb-3.5 pt-2.5 space-y-2.5 border-t border-slate-500/15">
+                    <div class="flex items-center justify-between min-h-[36px]">
+                        <label for="inp-lid-color" id="lbl-lid-color" class="text-xs font-medium text-slate-700 dark:text-slate-200">Couleur du couvercle</label>
+                        <input id="inp-lid-color" type="color" value="#14b8a6" class="w-9 h-8 rounded-lg cursor-pointer border-0 bg-transparent">
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span id="lbl-lid-bevel" class="text-slate-600 dark:text-slate-300">Biseau supérieur</span>
-                            <span id="val-lid-bevel" class="font-mono font-bold text-teal-700 dark:text-teal-300">2.0 mm</span>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <label for="inp-lid-bevel" id="lbl-lid-bevel" class="text-slate-700 dark:text-slate-200 font-medium">Biseau supérieur</label>
+                            <span id="val-lid-bevel" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">2.0 mm</span>
                         </div>
-                        <input id="inp-lid-bevel" type="range" min="0" max="6" step="0.5" value="2.0" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                        <input id="inp-lid-bevel" type="range" min="0" max="6" step="0.5" value="2.0" class="w-full">
                     </div>
                     <div>
-                        <label id="lbl-lid-tex" class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Texture du couvercle</label>
-                        <select id="inp-lid-tex" class="w-full p-2 rounded-xl liquid-input text-xs font-medium focus:outline-none focus:border-teal-500">
+                        <label for="inp-lid-tex" id="lbl-lid-tex" class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Texture du couvercle</label>
+                        <select id="inp-lid-tex" class="w-full h-9 px-2.5 rounded-xl liquid-input text-xs font-medium focus:outline-none">
                             <option value="flutes" selected>Cannelures verticales (prise en main)</option>
                             <option value="smooth">Lisse</option>
                             <option value="knurl">Moletage diamant</option>
@@ -414,49 +477,50 @@
                             <option value="facets">Facettes polygonales (Carré / Polygone)</option>
                         </select>
                     </div>
-                    <div id="lid-tex-params" class="space-y-3">
+                    <div id="lid-tex-params" class="space-y-2.5">
                         <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span id="lbl-lid-tex-depth" class="text-slate-600 dark:text-slate-300">Relief de texture</span>
-                                <span id="val-lid-tex-depth" class="font-mono font-bold text-teal-700 dark:text-teal-300">0.7 mm</span>
+                            <div class="flex justify-between text-xs mb-0.5">
+                                <label for="inp-lid-tex-depth" id="lbl-lid-tex-depth" class="text-slate-700 dark:text-slate-200 font-medium">Relief de texture</label>
+                                <span id="val-lid-tex-depth" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0.7 mm</span>
                             </div>
-                            <input id="inp-lid-tex-depth" type="range" min="0.1" max="3.0" step="0.1" value="0.7" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                            <input id="inp-lid-tex-depth" type="range" min="0.1" max="3.0" step="0.1" value="0.7" class="w-full">
                         </div>
                         <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span id="lbl-lid-tex-freq" class="text-slate-600 dark:text-slate-300">Fréquence / Répétitions</span>
-                                <span id="val-lid-tex-freq" class="font-mono font-bold text-teal-700 dark:text-teal-300">36</span>
+                            <div class="flex justify-between text-xs mb-0.5">
+                                <label for="inp-lid-tex-freq" id="lbl-lid-tex-freq" class="text-slate-700 dark:text-slate-200 font-medium">Fréquence / Répétitions</label>
+                                <span id="val-lid-tex-freq" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">36</span>
                             </div>
-                            <input id="inp-lid-tex-freq" type="range" min="6" max="72" step="2" value="36" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                            <input id="inp-lid-tex-freq" type="range" min="6" max="72" step="2" value="36" class="w-full">
                         </div>
                         <div id="lid-twist-wrap" class="hidden">
-                            <div class="flex justify-between text-xs mb-1">
-                                <span id="lbl-lid-twist" class="text-slate-600 dark:text-slate-300">Degré de torsade</span>
-                                <span id="val-lid-twist" class="font-mono font-bold text-teal-700 dark:text-teal-300">45°</span>
+                            <div class="flex justify-between text-xs mb-0.5">
+                                <label for="inp-lid-twist" id="lbl-lid-twist" class="text-slate-700 dark:text-slate-200 font-medium">Degré de torsade</label>
+                                <span id="val-lid-twist" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">45°</span>
                             </div>
-                            <input id="inp-lid-twist" type="range" min="-360" max="360" step="5" value="45" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                            <input id="inp-lid-twist" type="range" min="-360" max="360" step="5" value="45" class="w-full">
                         </div>
                     </div>
 
                     <!-- Marquage Texte / Logo SVG sur le dessus du couvercle -->
-                    <div class="pt-2.5 border-t border-slate-400/20 space-y-2.5">
-                        <label id="lbl-lid-mark-type" class="block text-xs font-semibold text-slate-800 dark:text-slate-100">Marquage sur le dessus du couvercle</label>
-                        <select id="inp-lid-mark-type" class="w-full p-2 rounded-xl liquid-input text-xs font-medium focus:outline-none focus:border-teal-500">
+                    <div class="pt-2.5 border-t border-slate-500/15 space-y-2.5">
+                        <label for="inp-lid-mark-type" id="lbl-lid-mark-type" class="block text-xs font-semibold text-slate-800 dark:text-slate-100">Marquage sur le dessus du couvercle</label>
+                        <select id="inp-lid-mark-type" class="w-full h-9 px-2.5 rounded-xl liquid-input text-xs font-medium focus:outline-none">
                             <option value="none">Aucun</option>
                             <option value="text">Texte personnalisé</option>
                             <option value="logo">Logo vectoriel (.SVG)</option>
                         </select>
 
                         <div id="lid-mark-controls" class="hidden space-y-2.5 pt-1">
-                            <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-900/5 dark:bg-white/5 border border-white/50 dark:border-white/10 text-xs font-semibold">
-                                <button id="btn-mark-engrave" type="button" class="py-1.5 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 text-slate-950 shadow-sm transition">Gravure</button>
-                                <button id="btn-mark-outline" type="button" class="py-1.5 rounded-full transition text-slate-700 dark:text-slate-200">Contour</button>
-                                <button id="btn-mark-emboss" type="button" class="py-1.5 rounded-full transition text-slate-700 dark:text-slate-200">Relief</button>
+                            <!-- Contrôle segmenté style Apple -->
+                            <div role="group" aria-label="Style de gravure" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-900/10 dark:bg-white/10 text-xs font-semibold">
+                                <button id="btn-mark-engrave" type="button" class="min-h-[32px] rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Gravure</button>
+                                <button id="btn-mark-outline" type="button" class="min-h-[32px] rounded-lg transition text-slate-700 dark:text-slate-200">Contour</button>
+                                <button id="btn-mark-emboss" type="button" class="min-h-[32px] rounded-lg transition text-slate-700 dark:text-slate-200">Relief</button>
                             </div>
 
                             <div id="lid-mark-text-wrap" class="space-y-2">
-                                <input id="inp-lid-mark-text" type="text" value="CAFÉ" placeholder="Votre texte..." class="w-full p-2 rounded-xl liquid-input text-xs font-semibold focus:outline-none focus:border-teal-500">
-                                <select id="inp-lid-mark-font" class="w-full p-2 rounded-xl liquid-input text-xs font-medium focus:outline-none focus:border-teal-500">
+                                <input id="inp-lid-mark-text" type="text" value="CAFÉ" placeholder="Votre texte..." aria-label="Texte à graver" class="w-full h-9 px-2.5 rounded-xl liquid-input text-xs font-semibold focus:outline-none">
+                                <select id="inp-lid-mark-font" aria-label="Police du texte" class="w-full h-9 px-2.5 rounded-xl liquid-input text-xs font-medium focus:outline-none">
                                     <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
                                     <option value="Impact, 'Arial Black', sans-serif">Impact</option>
                                     <option value="'Open Sans', sans-serif" selected>Open Sans</option>
@@ -468,189 +532,205 @@
                             </div>
 
                             <div id="lid-mark-logo-wrap" class="hidden space-y-2">
-                                <label class="w-full py-2 px-3 rounded-full liquid-pill hover:bg-white/80 dark:hover:bg-slate-700/70 text-xs font-semibold text-teal-700 dark:text-teal-300 flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <label class="w-full min-h-[38px] py-2 px-3 rounded-full liquid-pill hover:bg-white dark:hover:bg-slate-700 text-xs font-semibold text-teal-700 dark:text-teal-300 flex items-center justify-center gap-1.5 cursor-pointer transition">
                                     <span id="lbl-upload-logo">Choisir un fichier SVG (.svg)</span>
                                     <input id="inp-lid-logo-file" type="file" accept=".svg,image/svg+xml" class="hidden">
                                 </label>
-                                <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
-                                    <input id="chk-logo-invert" type="checkbox" checked class="rounded accent-teal-500">
+                                <label class="flex items-center gap-2 min-h-[32px] text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input id="chk-logo-invert" type="checkbox" checked class="w-4 h-4 rounded accent-teal-600">
                                     <span id="lbl-logo-invert">Inverser les couleurs (fond clair)</span>
                                 </label>
                             </div>
 
                             <div id="lid-mark-outline-wrap" class="hidden">
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span id="lbl-outline-width" class="text-slate-600 dark:text-slate-300">Épaisseur du contour</span>
-                                    <span id="val-outline-width" class="font-mono font-bold text-teal-700 dark:text-teal-300">0.2 mm</span>
+                                <div class="flex justify-between text-xs mb-0.5">
+                                    <label for="inp-outline-width" id="lbl-outline-width" class="text-slate-700 dark:text-slate-200 font-medium">Épaisseur du contour</label>
+                                    <span id="val-outline-width" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0.2 mm</span>
                                 </div>
-                                <input id="inp-outline-width" type="range" min="0.2" max="5.0" step="0.1" value="0.2" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                                <input id="inp-outline-width" type="range" min="0.2" max="5.0" step="0.1" value="0.2" class="w-full">
                             </div>
 
                             <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span id="lbl-mark-size" class="text-slate-600 dark:text-slate-300">Taille du motif</span>
-                                    <span id="val-mark-size" class="font-mono font-bold text-teal-700 dark:text-teal-300">65%</span>
+                                <div class="flex justify-between text-xs mb-0.5">
+                                    <label for="inp-mark-size" id="lbl-mark-size" class="text-slate-700 dark:text-slate-200 font-medium">Taille du motif</label>
+                                    <span id="val-mark-size" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">65%</span>
                                 </div>
-                                <input id="inp-mark-size" type="range" min="20" max="95" step="1" value="65" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                                <input id="inp-mark-size" type="range" min="20" max="95" step="1" value="65" class="w-full">
                             </div>
 
                             <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span id="lbl-mark-depth" class="text-slate-600 dark:text-slate-300">Profondeur / Hauteur</span>
-                                    <span id="val-mark-depth" class="font-mono font-bold text-teal-700 dark:text-teal-300">0.4 mm</span>
+                                <div class="flex justify-between text-xs mb-0.5">
+                                    <label for="inp-mark-depth" id="lbl-mark-depth" class="text-slate-700 dark:text-slate-200 font-medium">Profondeur / Hauteur</label>
+                                    <span id="val-mark-depth" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0.4 mm</span>
                                 </div>
-                                <input id="inp-mark-depth" type="range" min="0.2" max="2.5" step="0.1" value="0.4" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                                <input id="inp-mark-depth" type="range" min="0.2" max="2.5" step="0.1" value="0.4" class="w-full">
                             </div>
 
                             <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span id="lbl-mark-rot" class="text-slate-600 dark:text-slate-300">Rotation</span>
-                                    <span id="val-mark-rot" class="font-mono font-bold text-teal-700 dark:text-teal-300">0°</span>
+                                <div class="flex justify-between text-xs mb-0.5">
+                                    <label for="inp-mark-rot" id="lbl-mark-rot" class="text-slate-700 dark:text-slate-200 font-medium">Rotation</label>
+                                    <span id="val-mark-rot" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0°</span>
                                 </div>
-                                <input id="inp-mark-rot" type="range" min="-180" max="180" step="5" value="0" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                                <input id="inp-mark-rot" type="range" min="-180" max="180" step="5" value="0" class="w-full">
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- 5. EXPORTATION (.STL & .OBJ) -->
-            <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-                <button type="button" class="accordion-trigger w-full p-3.5 flex items-center justify-between text-left font-semibold text-sm text-slate-900 dark:text-white hover:bg-white/30 dark:hover:bg-white/5 transition" data-target="sec-5">
-                    <span id="sec5-title">5. Exportation (.STL & .OBJ)</span>
-                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <section class="inspector-group rounded-2xl overflow-hidden">
+                <button type="button" aria-expanded="false" aria-controls="sec-5" class="accordion-trigger w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-left font-semibold text-[13px] text-slate-900 dark:text-white hover:bg-slate-500/5 transition" data-target="sec-5">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span id="sec5-title">5. Exportation (.STL & .OBJ)</span>
+                    </span>
+                    <svg class="accordion-arrow w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="sec-5" class="accordion-content px-3.5 pb-4 pt-2.5 space-y-3 border-t border-slate-400/20">
+                <div id="sec-5" class="accordion-content px-3.5 pb-3.5 pt-2.5 space-y-3 border-t border-slate-500/15">
                     <div class="space-y-2">
-                        <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider" id="lbl-stl-group">Format Standard (.STL)</div>
+                        <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wide" id="lbl-stl-group">Format Standard (.STL)</div>
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="btn-export-jar" type="button" class="py-2 px-3 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 hover:from-sky-300 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-md shadow-teal-500/20 ring-1 ring-white/60 flex items-center justify-center gap-1.5 transition">
+                            <button id="btn-export-jar" type="button" class="min-h-[38px] py-2 px-3 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                 </svg>
                                 <span id="lbl-export-jar">Bocal (.STL)</span>
                             </button>
-                            <button id="btn-export-lid" type="button" class="py-2 px-3 rounded-full bg-gradient-to-b from-indigo-400 to-blue-600 hover:from-indigo-300 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-blue-500/20 ring-1 ring-white/50 flex items-center justify-center gap-1.5 transition">
+                            <button id="btn-export-lid" type="button" class="min-h-[38px] py-2 px-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                 </svg>
                                 <span id="lbl-export-lid">Couvercle (.STL)</span>
                             </button>
                         </div>
-                        <button id="btn-export-both" type="button" class="w-full py-2 px-3 rounded-full liquid-pill hover:bg-white/85 dark:hover:bg-slate-700/80 text-slate-800 dark:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                            <svg class="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <button id="btn-export-both" type="button" class="w-full min-h-[38px] py-2 px-3 rounded-full liquid-pill hover:bg-white dark:hover:bg-slate-700 text-slate-900 dark:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
                             </svg>
                             <span id="lbl-export-both">Plateau complet (.STL)</span>
                         </button>
                     </div>
 
-                    <div class="pt-2.5 border-t border-slate-400/20 space-y-2">
-                        <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider" id="lbl-obj-group">Format Multi-couleurs (.OBJ)</div>
+                    <div class="pt-2.5 border-t border-slate-500/15 space-y-2">
+                        <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tracking-wide" id="lbl-obj-group">Format Multi-couleurs (.OBJ)</div>
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="btn-export-jar-obj" type="button" class="py-2 px-3 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-500/20 ring-1 ring-white/50 flex items-center justify-center gap-1.5 transition" title="Exporter le bocal avec couleurs (.OBJ)">
+                            <button id="btn-export-jar-obj" type="button" class="min-h-[38px] py-2 px-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 transition" title="Exporter le bocal avec couleurs (.OBJ)">
                                 <span id="lbl-export-jar-obj">Bocal .OBJ</span>
                             </button>
-                            <button id="btn-export-lid-obj" type="button" class="py-2 px-3 rounded-full bg-gradient-to-b from-teal-400 to-teal-600 hover:from-teal-300 hover:to-teal-500 text-white font-bold text-xs shadow-md shadow-teal-500/20 ring-1 ring-white/50 flex items-center justify-center gap-1.5 transition" title="Exporter le couvercle avec couleurs (.OBJ)">
+                            <button id="btn-export-lid-obj" type="button" class="min-h-[38px] py-2 px-3 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 transition" title="Exporter le couvercle avec couleurs (.OBJ)">
                                 <span id="lbl-export-lid-obj">Couvercle .OBJ</span>
                             </button>
                         </div>
-                        <button id="btn-export-both-obj" type="button" class="w-full py-2 px-3 rounded-full liquid-pill hover:bg-white/85 dark:hover:bg-slate-700/80 text-emerald-700 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition" title="Exporter les 2 pièces avec couleurs (.OBJ)">
+                        <button id="btn-export-both-obj" type="button" class="w-full min-h-[38px] py-2 px-3 rounded-full liquid-pill hover:bg-white dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition" title="Exporter les 2 pièces avec couleurs (.OBJ)">
                             <span id="lbl-export-both-obj">Plateau complet (.OBJ)</span>
                         </button>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </aside>
 
-    <!-- ZONE D'APERÇU 3D (Liquid Glass Frame) -->
-    <main class="relative z-10 flex-1 h-[48vh] md:h-full liquid-glass rounded-3xl overflow-hidden">
+    <!-- ZONE D'APERÇU 3D (macOS Content Area) -->
+    <main aria-label="Aperçu 3D interactif" class="relative z-10 flex-1 h-[48vh] md:h-full liquid-glass rounded-[26px] overflow-hidden">
         <div id="canvas-container" class="w-full h-full"></div>
 
-        <!-- Barre supérieure des modes de vue -->
+        <!-- Barre supérieure flottante (Segmented Control + Outils d'inspection) -->
         <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <div class="flex items-center gap-1 bg-slate-900/10 dark:bg-white/10 backdrop-blur-xl p-1 rounded-full border border-white/60 dark:border-white/15 shadow-lg pointer-events-auto">
-                <button type="button" class="view-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition" data-mode="exploded" id="btn-view-exploded">Éclaté</button>
-                <button type="button" class="view-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition" data-mode="closed" id="btn-view-closed">Fermé</button>
-                <button type="button" class="view-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition" data-mode="plate" id="btn-view-plate">Plateau 3D</button>
+            <!-- Contrôle segmenté natif Apple -->
+            <div role="group" aria-label="Mode d'affichage 3D" class="flex items-center gap-1 liquid-pill p-1 rounded-full pointer-events-auto">
+                <button type="button" aria-pressed="true" class="view-mode-btn min-h-[32px] px-3.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition" data-mode="exploded" id="btn-view-exploded">Éclaté</button>
+                <button type="button" aria-pressed="false" class="view-mode-btn min-h-[32px] px-3.5 py-1 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition" data-mode="closed" id="btn-view-closed">Fermé</button>
+                <button type="button" aria-pressed="false" class="view-mode-btn min-h-[32px] px-3.5 py-1 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition" data-mode="plate" id="btn-view-plate">Plateau 3D</button>
             </div>
 
-            <div class="flex items-center gap-2.5 liquid-pill px-3.5 py-1.5 rounded-full shadow-lg pointer-events-auto text-xs text-slate-800 dark:text-slate-100">
-                <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
-                    <input id="chk-wireframe" type="checkbox" class="rounded accent-teal-500">
-                    <span id="lbl-wireframe">Filaire</span>
-                </label>
-                <span class="opacity-40">|</span>
-                <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
-                    <input id="chk-section" type="checkbox" class="rounded accent-teal-500">
-                    <span id="lbl-section">Coupe (Section)</span>
-                </label>
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <div class="flex items-center gap-2.5 liquid-pill min-h-[40px] px-3.5 py-1 rounded-full text-xs text-slate-800 dark:text-slate-100">
+                    <label class="flex items-center gap-1.5 cursor-pointer font-medium min-h-[32px]">
+                        <input id="chk-wireframe" type="checkbox" class="w-4 h-4 rounded accent-teal-600">
+                        <span id="lbl-wireframe">Filaire</span>
+                    </label>
+                    <span class="opacity-30" aria-hidden="true">|</span>
+                    <label class="flex items-center gap-1.5 cursor-pointer font-medium min-h-[32px]">
+                        <input id="chk-section" type="checkbox" class="w-4 h-4 rounded accent-teal-600">
+                        <span id="lbl-section">Coupe (Section)</span>
+                    </label>
+                </div>
+                <!-- Bouton recentrer la caméra 3D (icône viseur/cible) -->
+                <button id="btn-reset-camera" type="button" class="liquid-pill w-10 h-10 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-center transition" title="Recentrer la vue 3D" aria-label="Recentrer la vue 3D">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="7"/>
+                        <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+                        <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <!-- Glisseur de position de coupe (visible uniquement quand Coupe est activé) -->
+        <!-- Popover de réglage du plan de coupe -->
         <div id="clip-slider-panel" class="hidden absolute top-16 right-3 liquid-glass p-3.5 rounded-2xl w-64 z-10 space-y-2.5 text-slate-900 dark:text-white">
             <div>
-                <div class="flex justify-between text-xs mb-1">
-                    <span id="lbl-clip-pos" class="font-semibold">Position de la coupe</span>
-                    <span id="val-clip-pos" class="font-mono font-bold text-teal-700 dark:text-teal-300">0%</span>
+                <div class="flex justify-between text-xs mb-0.5">
+                    <label for="inp-clip-pos" id="lbl-clip-pos" class="font-semibold">Position de la coupe</label>
+                    <span id="val-clip-pos" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0%</span>
                 </div>
-                <input id="inp-clip-pos" type="range" min="-100" max="100" step="1" value="0" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                <input id="inp-clip-pos" type="range" min="-100" max="100" step="1" value="0" class="w-full">
             </div>
             <div>
-                <div class="flex justify-between text-xs mb-1">
-                    <span id="lbl-clip-rot" class="font-semibold">Rotation de la coupe</span>
-                    <span id="val-clip-rot" class="font-mono font-bold text-teal-700 dark:text-teal-300">0°</span>
+                <div class="flex justify-between text-xs mb-0.5">
+                    <label for="inp-clip-rot" id="lbl-clip-rot" class="font-semibold">Rotation de la coupe</label>
+                    <span id="val-clip-rot" class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">0°</span>
                 </div>
-                <input id="inp-clip-rot" type="range" min="-180" max="180" step="1" value="0" class="w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70">
+                <input id="inp-clip-rot" type="range" min="-180" max="180" step="1" value="0" class="w-full">
             </div>
         </div>
 
-        <!-- Barre d'état inférieure -->
+        <!-- Barre d'état inférieure (macOS Status Bar) -->
         <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] pointer-events-none">
             <div class="liquid-pill px-3.5 py-1.5 rounded-full flex items-center gap-2 text-slate-800 dark:text-slate-100 font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
                 <span id="status-text">Prêt • Maillage fermé (Manifold)</span>
             </div>
             <div class="flex items-center gap-2">
-                <div class="liquid-pill px-3.5 py-1.5 rounded-full flex items-center gap-3 font-semibold text-slate-800 dark:text-slate-100">
+                <div class="liquid-pill px-3.5 py-1.5 rounded-full flex items-center gap-3 font-medium text-slate-800 dark:text-slate-100 font-mono-tabular">
                     <span id="est-weight" class="flex items-center gap-1 text-sky-700 dark:text-sky-300" title="Poids estimé (PLA 1.24 g/cm³)">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
                         </svg>
                         <span>0 g</span>
                     </span>
-                    <span class="opacity-35">|</span>
+                    <span class="opacity-30" aria-hidden="true">|</span>
                     <span id="est-time" class="flex items-center gap-1 text-teal-700 dark:text-teal-300" title="Temps d'impression estimé (A1 / A1 Mini, couche 0.20 mm)">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span>0 min</span>
                     </span>
-                    <span class="opacity-35">|</span>
+                    <span class="opacity-30" aria-hidden="true">|</span>
                     <span id="est-cost" class="flex items-center gap-1 text-amber-700 dark:text-amber-300" title="Coût filament estimé (20 $ / kg)">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span>~0.00 $</span>
                     </span>
                 </div>
-                <div class="liquid-pill px-3.5 py-1.5 rounded-full font-mono text-slate-700 dark:text-slate-200 hidden sm:block" id="poly-count">
+                <div class="liquid-pill px-3.5 py-1.5 rounded-full font-mono-tabular text-slate-700 dark:text-slate-200 hidden sm:block" id="poly-count">
                     0 triangles
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- MODALE PRÉFÉRENCES (Liquid Glass) -->
-    <div id="prefs-modal" class="hidden fixed inset-0 bg-slate-950/35 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <!-- MODALE RÉGLAGES (macOS Sheet) -->
+    <div id="prefs-modal" role="dialog" aria-modal="true" aria-labelledby="prefs-modal-title" class="hidden fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="liquid-glass rounded-3xl max-w-sm w-full p-6 space-y-5 text-slate-900 dark:text-white">
-            <div class="flex items-center justify-between border-b border-slate-400/20 pb-3.5">
-                <h2 id="prefs-modal-title" class="font-bold text-base">Préférences</h2>
-                <button id="btn-close-prefs" type="button" class="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition">
+            <div class="flex items-center justify-between border-b border-slate-500/15 pb-3.5">
+                <h2 id="prefs-modal-title" class="font-semibold text-base">Réglages</h2>
+                <button id="btn-close-prefs" type="button" aria-label="Fermer les réglages" class="w-8 h-8 rounded-full hover:bg-slate-500/10 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -659,17 +739,17 @@
 
             <div class="space-y-3.5 text-xs">
                 <div>
-                    <label id="lbl-pref-theme" class="block font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Thème d'affichage</label>
-                    <select id="pref-theme" class="w-full p-2.5 rounded-2xl liquid-input font-medium focus:outline-none focus:border-teal-500">
+                    <label for="pref-theme" id="lbl-pref-theme" class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Apparence</label>
+                    <select id="pref-theme" class="w-full h-10 px-3 rounded-xl liquid-input font-medium focus:outline-none">
                         <option value="auto">Automatique (Système)</option>
-                        <option value="dark">Foncé</option>
-                        <option value="light">Pâle</option>
+                        <option value="dark">Sombre</option>
+                        <option value="light">Clair</option>
                     </select>
                 </div>
 
                 <div>
-                    <label id="lbl-pref-lang" class="block font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Langue de l'interface</label>
-                    <select id="pref-lang" class="w-full p-2.5 rounded-2xl liquid-input font-medium focus:outline-none focus:border-teal-500">
+                    <label for="pref-lang" id="lbl-pref-lang" class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Langue de l'interface</label>
+                    <select id="pref-lang" class="w-full h-10 px-3 rounded-xl liquid-input font-medium focus:outline-none">
                         <option value="fr">Français</option>
                         <option value="en">English</option>
                         <option value="pt">Português (Brasil)</option>
@@ -677,8 +757,8 @@
                 </div>
 
                 <div>
-                    <label id="lbl-pref-unit" class="block font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Unité de mesure</label>
-                    <select id="pref-unit" class="w-full p-2.5 rounded-2xl liquid-input font-medium focus:outline-none focus:border-teal-500">
+                    <label for="pref-unit" id="lbl-pref-unit" class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Unité de mesure</label>
+                    <select id="pref-unit" class="w-full h-10 px-3 rounded-xl liquid-input font-medium focus:outline-none">
                         <option value="mm">Millimètres (MM)</option>
                         <option value="in">Pouces (IN)</option>
                         <option value="px">Pixels (PX - 96 DPI)</option>
@@ -686,56 +766,77 @@
                 </div>
 
                 <div>
-                    <label id="lbl-pref-plate" class="block font-semibold mb-1.5 text-slate-600 dark:text-slate-300">Dimensions du plateau</label>
-                    <select id="pref-plate" class="w-full p-2.5 rounded-2xl liquid-input font-medium focus:outline-none focus:border-teal-500">
-                        <option value="256">A1 (256 × 256 mm)</option>
-                        <option value="180">A1 Mini (180 × 180 mm)</option>
+                    <label for="pref-plate" id="lbl-pref-plate" class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-200">Dimensions du plateau</label>
+                    <select id="pref-plate" class="w-full h-10 px-3 rounded-xl liquid-input font-medium focus:outline-none">
+                        <option value="256">Bambu Lab A1 (256 × 256 mm)</option>
+                        <option value="180">Bambu Lab A1 Mini (180 × 180 mm)</option>
                     </select>
                 </div>
             </div>
 
             <div class="pt-2 flex justify-end">
-                <button id="btn-save-prefs" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 hover:from-sky-300 hover:to-teal-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
-                    Fermer
+                <button id="btn-save-prefs" type="button" class="min-h-[38px] px-5 py-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs transition shadow-sm">
+                    Terminé
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODALE AIDE / GUIDE D'UTILISATION (Liquid Glass) -->
-    <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <!-- MODALE AIDE / GUIDE D'UTILISATION -->
+    <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" class="hidden fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="liquid-glass rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden text-slate-900 dark:text-white">
-            <div class="flex items-center justify-between border-b border-slate-400/20 px-6 py-4 shrink-0">
+            <div class="flex items-center justify-between border-b border-slate-500/15 px-6 py-4 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-teal-500 flex items-center justify-center text-white shadow">
+                    <div class="w-8 h-8 rounded-[9px] bg-gradient-to-b from-sky-400 to-teal-600 flex items-center justify-center text-white shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
-                    <h2 id="help-modal-title" class="font-bold text-base">Guide d'utilisation — Le Potier 1.0</h2>
+                    <h2 id="help-modal-title" class="font-semibold text-base">Guide d'utilisation — Le Potier 1.0</h2>
                 </div>
-                <button id="btn-close-help" type="button" class="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition">
+                <button id="btn-close-help" type="button" aria-label="Fermer l'aide" class="w-8 h-8 rounded-full hover:bg-slate-500/10 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
-            <div id="help-modal-body" class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                <!-- Contenu injecté dynamiquement selon la langue -->
-            </div>
+            <div id="help-modal-body" class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200"></div>
 
-            <div class="border-t border-slate-400/20 px-6 py-3.5 flex justify-end shrink-0">
-                <button id="btn-close-help-bottom" type="button" class="px-5 py-2 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 hover:from-sky-300 hover:to-teal-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-teal-500/25 ring-1 ring-white/60">
-                    Compris
+            <div class="border-t border-slate-500/15 px-6 py-3.5 flex justify-end shrink-0">
+                <button id="btn-close-help-bottom" type="button" class="min-h-[38px] px-5 py-2 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs transition shadow-sm">
+                    Terminé
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- BOÎTE DE MESSAGE (Notification sans alert()) -->
-    <div id="toast-box" class="hidden fixed bottom-14 right-4 z-50 border border-emerald-400/60 bg-emerald-950/85 backdrop-blur-xl text-emerald-100 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <!-- MODALE DE CONFIRMATION DE RÉINITIALISATION (Sans confirm() natif) -->
+    <div id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="liquid-glass rounded-3xl max-w-xs w-full p-6 space-y-4 text-center text-slate-900 dark:text-white">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h2 id="reset-modal-title" class="font-semibold text-sm">Réinitialiser le modèle ?</h2>
+                <p id="reset-modal-desc" class="text-xs text-slate-600 dark:text-slate-300">Toutes les dimensions, sections et textures reviendront aux valeurs d'origine.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btn-cancel-reset" type="button" class="min-h-[38px] py-2 px-3 rounded-full liquid-pill hover:bg-white dark:hover:bg-slate-700 text-xs font-semibold transition">
+                    Annuler
+                </button>
+                <button id="btn-confirm-reset" type="button" class="min-h-[38px] py-2 px-3 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shadow-sm">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOÎTE DE NOTIFICATION (Toast accessible) -->
+    <div id="toast-box" role="status" aria-live="polite" class="hidden fixed bottom-14 right-4 z-50 border border-emerald-500/40 bg-slate-900/90 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
         </svg>
         <span id="toast-msg">Fichier STL généré !</span>
@@ -743,7 +844,7 @@
 
     <script>
         // ==========================================
-        // 1. TRADUCTIONS, UNITÉS & PRÉFÉRENCES
+        // 1. TRADUCTIONS, PRÉRÉGLAGES & PRÉFÉRENCES
         // ==========================================
         const state = {
             lang: 'fr',
@@ -769,36 +870,79 @@
             ]
         };
 
+        const presets = {
+            custom: {
+                diameter: 70, jarHeight: 95, wall: 2.4, lidHeight: 18, baseBevel: 1.5,
+                silhouette: 'cylinder', silAmp: 6,
+                turns: 1.75, pitch: 4.0, threadDepth: 1.4, clearance: 0.80,
+                lidColor: '#14b8a6', lidBevel: 2.0, lidTex: 'flutes', lidTexDepth: 0.7, lidTexFreq: 36, lidTwist: 45,
+                sections: [{ id: 1, weight: 100, radialOffset: 0, bevel: 1.5, texType: 'smooth', texDepth: 0.8, texFreq: 28, twistAngle: 45, color: '#e2e8f0' }]
+            },
+            spice: {
+                diameter: 52, jarHeight: 82, wall: 2.0, lidHeight: 16, baseBevel: 1.5,
+                silhouette: 'cylinder', silAmp: 4,
+                turns: 1.5, pitch: 3.6, threadDepth: 1.2, clearance: 0.75,
+                lidColor: '#d97706', lidBevel: 2.0, lidTex: 'knurl', lidTexDepth: 0.6, lidTexFreq: 32, lidTwist: 45,
+                sections: [{ id: 1, weight: 100, radialOffset: 0, bevel: 1.0, texType: 'flutes', texDepth: 0.7, texFreq: 24, twistAngle: 45, color: '#f8fafc' }]
+            },
+            coffee: {
+                diameter: 105, jarHeight: 145, wall: 2.8, lidHeight: 22, baseBevel: 2.0,
+                silhouette: 'cylinder', silAmp: 6,
+                turns: 2.0, pitch: 4.4, threadDepth: 1.6, clearance: 0.85,
+                lidColor: '#0f766e', lidBevel: 2.5, lidTex: 'flutes', lidTexDepth: 0.9, lidTexFreq: 48, lidTwist: 45,
+                sections: [
+                    { id: 1, weight: 70, radialOffset: 0, bevel: 1.5, texType: 'rings', texDepth: 0.6, texFreq: 24, twistAngle: 45, color: '#334155' },
+                    { id: 2, weight: 30, radialOffset: 0, bevel: 1.5, texType: 'smooth', texDepth: 0.8, texFreq: 28, twistAngle: 45, color: '#cbd5e1' }
+                ]
+            },
+            cosmetic: {
+                diameter: 68, jarHeight: 46, wall: 2.6, lidHeight: 16, baseBevel: 2.0,
+                silhouette: 'cylinder', silAmp: 4,
+                turns: 1.25, pitch: 3.6, threadDepth: 1.3, clearance: 0.80,
+                lidColor: '#f43f5e', lidBevel: 2.5, lidTex: 'smooth', lidTexDepth: 0.5, lidTexFreq: 24, lidTwist: 45,
+                sections: [{ id: 1, weight: 100, radialOffset: 0, bevel: 1.5, texType: 'facets', texDepth: 1.2, texFreq: 30, twistAngle: 45, color: '#ffe4e6' }]
+            },
+            amphora: {
+                diameter: 84, jarHeight: 125, wall: 2.4, lidHeight: 18, baseBevel: 2.0,
+                silhouette: 'amphora', silAmp: 10,
+                turns: 1.75, pitch: 4.0, threadDepth: 1.4, clearance: 0.80,
+                lidColor: '#2563eb', lidBevel: 2.0, lidTex: 'twist', lidTexDepth: 0.8, lidTexFreq: 32, lidTwist: 60,
+                sections: [{ id: 1, weight: 100, radialOffset: 0, bevel: 1.5, texType: 'twist', texDepth: 0.9, texFreq: 32, twistAngle: 75, color: '#dbeafe' }]
+            }
+        };
+
         const translations = {
             fr: {
-                appTitleHtml: '<span>Le Potier</span><span class="text-xs font-normal text-slate-600 dark:text-slate-300/80">1.0</span>',
+                appTitleHtml: '<span>Le Potier</span><span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1.0</span>',
+                appSubtitle: 'Studio de conception CAD 3D',
+                presetLabel: 'Modèle :',
                 helpBtn: 'Aide',
                 helpTitle: 'Guide d\'utilisation — Le Potier 1.0',
-                helpGotIt: 'Compris',
+                helpGotIt: 'Terminé',
                 helpHtml: `
-                    <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
-                        <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Vue d'ensemble</h3>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15 space-y-1.5">
+                        <h3 class="font-semibold text-sm text-teal-700 dark:text-teal-300">Vue d'ensemble</h3>
                         <p>Cet outil permet de concevoir sur mesure un <strong>bocal à visser et son couvercle fileté</strong> prêts pour l'impression 3D sans support. Tous les maillages générés sont fermés (<em>Manifold</em>) et orientés pour votre trancheur (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura).</p>
                     </div>
                     <div class="space-y-3">
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. Dimensions générales</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">1. Dimensions générales</h4>
                             <p>Réglez le diamètre extérieur, la hauteur du bocal, l'épaisseur des parois, la hauteur du couvercle et le chanfrein de base. L'encadré <strong>Dimensions intérieures utiles</strong> calcule automatiquement la largeur intérieure, la hauteur disponible et la contenance exacte en millilitres (mL).</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Silhouette & sections</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">2. Silhouette & sections</h4>
                             <p>Choisissez une silhouette globale (Cylindre, Amphore, Sablier, Conique, Épaulé) et empilez jusqu'à <strong>4 sections indépendantes</strong>. Chaque section dispose de sa propre couleur, hauteur relative, largeur, texture de surface (lisse, cannelures, moletage diamant, anneaux, torsade, facettes polygonales) et biseau de jonction.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Paramètres du filetage</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">3. Paramètres du filetage</h4>
                             <p>Ajustez le nombre de tours, le pas de vis et la profondeur du filet. Le <strong>jeu mécanique</strong> (0,80 mm par défaut) applique automatiquement la tolérance entre le goulot et le couvercle pour garantir un vissage fluide après impression.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Style, texture & marquage du couvercle</h4>
-                            <p>Personnalisez la couleur, le biseau supérieur et la texture de prise en main du couvercle. Vous pouvez également ajouter un <strong>texte personnalisé</strong> (7 polices) ou importer un <strong>logo vectoriel (.SVG)</strong> en <em>Gravure</em>, <em>Contour</em> ou <em>Relief</em>.</p>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">4. Style, texture & marquage du couvercle</h4>
+                            <p>Personnalisez la couleur, le biseau supérieur et la texture de prise en main du couvercle. Vous pouvez également ajouter un <strong>texte personnalisé</strong> ou importer un <strong>logo vectoriel (.SVG)</strong> en <em>Gravure</em>, <em>Contour</em> ou <em>Relief</em>.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">5. Contrôles 3D, Coupe & Exportation (.STL / .OBJ)</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">5. Contrôles 3D, Coupe & Exportation (.STL / .OBJ)</h4>
                             <ul class="list-disc pl-4 space-y-1">
                                 <li><strong>Navigation 3D :</strong> Clic gauche pour pivoter, molette pour zoomer, clic droit pour déplacer la caméra.</li>
                                 <li><strong>Modes de vue :</strong> Basculez entre <em>Éclaté</em>, <em>Fermé</em> et <em>Plateau 3D</em> (où le couvercle est retourné à plat, prêt à imprimer sans support).</li>
@@ -808,7 +952,7 @@
                         </div>
                     </div>
                 `,
-                prefsBtn: 'Préférences',
+                prefsBtn: 'Réglages',
                 sec1Title: (u) => `1. Dimensions générales (${u.toUpperCase()})`,
                 sec2Title: '2. Silhouette & sections',
                 sec3Title: '3. Paramètres du filetage',
@@ -825,6 +969,7 @@
                 innerWidth: 'Largeur int. (corps / col)',
                 innerHeight: 'Hauteur intérieure',
                 innerVolume: 'Volume disponible',
+                assembledHeight: (h) => `H. fermé : ${h}`,
                 silhouette: 'Silhouette globale',
                 silAmp: 'Amplitude de la courbure',
                 addSection: 'Ajouter une section',
@@ -868,43 +1013,49 @@
                 clipPos: 'Position de la coupe',
                 clipRot: 'Rotation de la coupe',
                 statusReady: 'Prêt • Maillage fermé (Manifold)',
-                prefsTitle: 'Préférences',
-                prefTheme: "Thème d'affichage",
+                prefsTitle: 'Réglages',
+                prefTheme: 'Apparence',
                 prefLang: "Langue de l'interface",
                 prefUnit: 'Unité de mesure',
                 prefPlate: 'Dimensions du plateau',
                 plateOverflow: (p) => `Attention : dépasse le plateau (${p}×${p} mm)`,
-                closeBtn: 'Fermer'
+                closeBtn: 'Terminé',
+                resetTitle: 'Réinitialiser le modèle ?',
+                resetDesc: 'Toutes les dimensions, sections et textures reviendront aux valeurs d\'origine.',
+                cancelBtn: 'Annuler',
+                confirmResetBtn: 'Réinitialiser'
             },
             en: {
-                appTitleHtml: '<span>Le Potier</span><span class="text-xs font-normal text-slate-600 dark:text-slate-300/80">1.0</span>',
+                appTitleHtml: '<span>Le Potier</span><span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1.0</span>',
+                appSubtitle: '3D Parametric CAD Studio',
+                presetLabel: 'Preset:',
                 helpBtn: 'Help',
                 helpTitle: 'User Guide — Le Potier 1.0',
-                helpGotIt: 'Got it',
+                helpGotIt: 'Done',
                 helpHtml: `
-                    <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
-                        <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Overview</h3>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15 space-y-1.5">
+                        <h3 class="font-semibold text-sm text-teal-700 dark:text-teal-300">Overview</h3>
                         <p>This parametric tool lets you design a custom <strong>screw-top jar and threaded lid</strong> ready for support-free 3D printing. Every generated mesh is watertight (<em>Manifold</em>) and properly oriented (Z-up) for Bambu Studio, OrcaSlicer, PrusaSlicer, and Cura.</p>
                     </div>
                     <div class="space-y-3">
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. General Dimensions</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">1. General Dimensions</h4>
                             <p>Set outer diameter, jar height, wall thickness, lid height, and base chamfer. The <strong>Usable Interior Dimensions</strong> box calculates inner width, inner height, and exact capacity in milliliters (mL) in real time.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Silhouette & Sections</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">2. Silhouette & Sections</h4>
                             <p>Pick an overall profile (Cylinder, Amphora, Hourglass, Tapered, Shouldered) and stack up to <strong>4 independent sections</strong>, each with its own color, height ratio, width offset, surface texture (smooth, flutes, diamond knurl, rings, helical twist, polygonal facets), and seam bevel.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Thread Parameters</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">3. Thread Parameters</h4>
                             <p>Customize thread turns, pitch, and depth. The <strong>mechanical clearance</strong> (0.80 mm default) automatically offsets the lid thread so both parts screw together smoothly off the print bed.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Lid Style, Texture & Top Marking</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">4. Lid Style, Texture & Top Marking</h4>
                             <p>Customize lid color, top chamfer, and grip texture. You can also add <strong>custom text</strong> or upload a vector <strong>.SVG logo</strong> rendered as <em>Engrave</em>, <em>Outline</em>, or <em>Emboss</em>.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">5. 3D Controls, Cross-Section & Export (.STL / .OBJ)</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">5. 3D Controls, Cross-Section & Export (.STL / .OBJ)</h4>
                             <ul class="list-disc pl-4 space-y-1">
                                 <li><strong>3D Viewport:</strong> Left-click drag to orbit, scroll wheel to zoom, right-click drag to pan.</li>
                                 <li><strong>View Modes:</strong> Switch between <em>Exploded</em>, <em>Closed</em>, and <em>3D Print Plate</em> (lid flipped flat for support-free printing).</li>
@@ -914,7 +1065,7 @@
                         </div>
                     </div>
                 `,
-                prefsBtn: 'Preferences',
+                prefsBtn: 'Settings',
                 sec1Title: (u) => `1. General Dimensions (${u.toUpperCase()})`,
                 sec2Title: '2. Silhouette & Sections',
                 sec3Title: '3. Thread Parameters',
@@ -931,6 +1082,7 @@
                 innerWidth: 'Inner Width (body / neck)',
                 innerHeight: 'Inner Height',
                 innerVolume: 'Available Volume',
+                assembledHeight: (h) => `Closed H: ${h}`,
                 silhouette: 'Overall Silhouette',
                 silAmp: 'Curve Amplitude',
                 addSection: 'Add Section',
@@ -974,43 +1126,49 @@
                 clipPos: 'Cut Position',
                 clipRot: 'Cut Rotation',
                 statusReady: 'Ready • Watertight Manifold Mesh',
-                prefsTitle: 'Preferences',
-                prefTheme: 'Color Theme',
+                prefsTitle: 'Settings',
+                prefTheme: 'Appearance',
                 prefLang: 'Language',
                 prefUnit: 'Measurement Unit',
                 prefPlate: 'Build Plate Dimensions',
                 plateOverflow: (p) => `Warning: exceeds build plate (${p}×${p} mm)`,
-                closeBtn: 'Close'
+                closeBtn: 'Done',
+                resetTitle: 'Reset Model?',
+                resetDesc: 'All dimensions, sections, and textures will revert to factory defaults.',
+                cancelBtn: 'Cancel',
+                confirmResetBtn: 'Reset'
             },
             pt: {
-                appTitleHtml: '<span>Le Potier</span><span class="text-xs font-normal text-slate-600 dark:text-slate-300/80">1.0</span>',
+                appTitleHtml: '<span>Le Potier</span><span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1.0</span>',
+                appSubtitle: 'Estúdio de Design CAD 3D',
+                presetLabel: 'Modelo:',
                 helpBtn: 'Ajuda',
                 helpTitle: 'Guia de Uso — Le Potier 1.0',
-                helpGotIt: 'Entendi',
+                helpGotIt: 'Concluído',
                 helpHtml: `
-                    <div class="p-3.5 rounded-2xl bg-white/45 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-1.5">
-                        <h3 class="font-bold text-sm text-teal-700 dark:text-teal-300">Visão Geral</h3>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15 space-y-1.5">
+                        <h3 class="font-semibold text-sm text-teal-700 dark:text-teal-300">Visão Geral</h3>
                         <p>Esta ferramenta paramétrica permite criar um <strong>pote com tampa rosqueável</strong> pronto para impressão 3D sem suportes. Todas as malhas são fechadas (<em>Manifold</em>) e orientadas no eixo Z para Bambu Studio, OrcaSlicer, PrusaSlicer e Cura.</p>
                     </div>
                     <div class="space-y-3">
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. Dimensões Gerais</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">1. Dimensões Gerais</h4>
                             <p>Ajuste o diâmetro externo, altura do pote, espessura da parede, altura da tampa e chanfro da base. O painel <strong>Dimensões Internas Úteis</strong> calcula em tempo real a largura interna, altura e volume em mililitros (mL).</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Silhueta e Seções</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">2. Silhueta e Seções</h4>
                             <p>Escolha a silhueta geral e combine até <strong>4 seções independentes</strong> com cores, alturas, larguras e texturas próprias (liso, caneluras, recartilhado diamante, anéis, torção ou facetas poligonais).</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Parâmetros da Rosca</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">3. Parâmetros da Rosca</h4>
                             <p>Configure voltas, passo e profundidade da rosca. A <strong>folga mecânica</strong> (0,80 mm padrão) garante que a tampa rosqueie suavemente após a impressão.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Estilo e Gravação na Tampa</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">4. Estilo e Gravação na Tampa</h4>
                             <p>Personalize a cor, chanfro e textura da tampa, além de adicionar <strong>texto personalizado</strong> ou um <strong>logotipo vetorial (.SVG)</strong> em <em>Gravação</em>, <em>Contorno</em> ou <em>Relevo</em>.</p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white/35 dark:bg-slate-950/25 border border-white/40 dark:border-white/10">
-                            <h4 class="font-bold text-slate-900 dark:text-white mb-1">5. Visualização 3D, Corte e Exportação (.STL / .OBJ)</h4>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15">
+                            <h4 class="font-semibold text-slate-900 dark:text-white mb-1">5. Visualização 3D, Corte e Exportação (.STL / .OBJ)</h4>
                             <ul class="list-disc pl-4 space-y-1">
                                 <li><strong>Controles 3D:</strong> Botão esquerdo gira, roda aproxima e botão direito move a câmera.</li>
                                 <li><strong>Modos de Vista:</strong> Alterne entre <em>Explodido</em>, <em>Fechado</em> e <em>Mesa 3D</em>.</li>
@@ -1020,7 +1178,7 @@
                         </div>
                     </div>
                 `,
-                prefsBtn: 'Preferências',
+                prefsBtn: 'Ajustes',
                 sec1Title: (u) => `1. Dimensões Gerais (${u.toUpperCase()})`,
                 sec2Title: '2. Silhueta e Seções',
                 sec3Title: '3. Parâmetros da Rosca',
@@ -1037,6 +1195,7 @@
                 innerWidth: 'Largura Int. (corpo / bocal)',
                 innerHeight: 'Altura Interna',
                 innerVolume: 'Volume Disponível',
+                assembledHeight: (h) => `Alt. fechado: ${h}`,
                 silhouette: 'Silhueta Geral',
                 silAmp: 'Amplitude da Curva',
                 addSection: 'Adicionar Seção',
@@ -1080,13 +1239,17 @@
                 clipPos: 'Posição do Corte',
                 clipRot: 'Rotação do Corte',
                 statusReady: 'Pronto • Malha Fechada (Manifold)',
-                prefsTitle: 'Preferências',
-                prefTheme: 'Tema de Cores',
+                prefsTitle: 'Ajustes',
+                prefTheme: 'Aparência',
                 prefLang: 'Idioma',
                 prefUnit: 'Unidade de Medida',
                 prefPlate: 'Dimensões da Mesa',
                 plateOverflow: (p) => `Aviso: excede a mesa (${p}×${p} mm)`,
-                closeBtn: 'Fechar'
+                closeBtn: 'Concluído',
+                resetTitle: 'Redefinir modelo?',
+                resetDesc: 'Todas as dimensões, seções e texturas voltarão aos valores originais.',
+                cancelBtn: 'Cancelar',
+                confirmResetBtn: 'Redefinir'
             }
         };
 
@@ -1111,14 +1274,49 @@
             window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
         }
 
+        function applyPreset(presetKey) {
+            const p = presets[presetKey] || presets.custom;
+            document.getElementById('inp-diameter').value = p.diameter;
+            document.getElementById('inp-jar-height').value = p.jarHeight;
+            document.getElementById('inp-wall').value = p.wall;
+            document.getElementById('inp-lid-height').value = p.lidHeight;
+            document.getElementById('inp-base-bevel').value = p.baseBevel;
+
+            document.getElementById('inp-silhouette').value = p.silhouette;
+            document.getElementById('inp-sil-amp').value = p.silAmp;
+            document.getElementById('silhouette-amp-wrap').classList.toggle('hidden', p.silhouette === 'cylinder');
+
+            document.getElementById('inp-turns').value = p.turns;
+            document.getElementById('inp-pitch').value = p.pitch;
+            document.getElementById('inp-thread-depth').value = p.threadDepth;
+            document.getElementById('inp-clearance').value = p.clearance;
+
+            document.getElementById('inp-lid-color').value = p.lidColor;
+            document.getElementById('inp-lid-bevel').value = p.lidBevel;
+            document.getElementById('inp-lid-tex').value = p.lidTex;
+            document.getElementById('inp-lid-tex-depth').value = p.lidTexDepth;
+            document.getElementById('inp-lid-tex-freq').value = p.lidTexFreq;
+            document.getElementById('inp-lid-twist').value = p.lidTwist;
+
+            document.getElementById('lid-tex-params').classList.toggle('hidden', p.lidTex === 'smooth');
+            document.getElementById('lid-twist-wrap').classList.toggle('hidden', p.lidTex !== 'twist');
+
+            state.sections = p.sections.map(s => ({ ...s }));
+            refreshLabelsAndValues();
+            generateModels();
+        }
+
         // ==========================================
         // 2. INITIALISATION DE LA SCÈNE THREE.JS
         // ==========================================
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
 
+        const defaultCamPos = new THREE.Vector3(140, 130, 175);
+        const defaultCamTarget = new THREE.Vector3(0, 55, 0);
+
         const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.5, 2000);
-        camera.position.set(140, 130, 175);
+        camera.position.copy(defaultCamPos);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });
         renderer.setSize(container.clientWidth, container.clientHeight);
@@ -1132,13 +1330,13 @@
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.06;
-        controls.target.set(0, 55, 0);
+        controls.target.copy(defaultCamTarget);
 
-        // Éclairage de la scène
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.58);
+        // Éclairage studio calibré
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
         scene.add(ambientLight);
 
-        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.88);
         dirLight1.position.set(120, 200, 140);
         dirLight1.castShadow = true;
         dirLight1.shadow.mapSize.width = 2048;
@@ -1146,7 +1344,7 @@
         dirLight1.shadow.bias = -0.0005;
         scene.add(dirLight1);
 
-        const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+        const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.42);
         dirLight2.position.set(-140, 80, -120);
         scene.add(dirLight2);
 
@@ -1167,16 +1365,15 @@
             }
 
             const size = state.plateSize || 256;
-            const divisions = size === 180 ? 12 : 16; // Carreaux de 15 mm (A1 Mini) ou 16 mm (A1)
+            const divisions = size === 180 ? 12 : 16;
             const isLight = document.body.classList.contains('theme-light');
             const subColor = isLight ? 0x64748b : 0x475569;
 
-            gridHelper = new THREE.GridHelper(size, divisions, 0x14b8a6, subColor);
-            gridHelper.material.opacity = 0.55;
+            gridHelper = new THREE.GridHelper(size, divisions, 0x0d9488, subColor);
+            gridHelper.material.opacity = 0.5;
             gridHelper.material.transparent = true;
             scene.add(gridHelper);
 
-            // Bordure extérieure nette délimitant le plateau
             const half = size / 2;
             const borderPts = [
                 new THREE.Vector3(-half, 0.05, -half),
@@ -1186,7 +1383,7 @@
                 new THREE.Vector3(-half, 0.05, -half)
             ];
             const borderGeom = new THREE.BufferGeometry().setFromPoints(borderPts);
-            const borderMat = new THREE.LineBasicMaterial({ color: 0x14b8a6 });
+            const borderMat = new THREE.LineBasicMaterial({ color: 0x0d9488 });
             plateBorderLine = new THREE.Line(borderGeom, borderMat);
             scene.add(plateBorderLine);
         }
@@ -1281,7 +1478,6 @@
         // ==========================================
         // 3. FONCTIONS MATHÉMATIQUES & GÉOMÉTRIE 3D
         // ==========================================
-        // Rasterisation haute définition du texte ou du logo en carte de hauteur (0.0 à 1.0)
         function updateLidMarkHeightmap() {
             const markType = document.getElementById('inp-lid-mark-type').value;
             if (markType === 'none') {
@@ -1309,7 +1505,6 @@
 
             ctx.save();
             ctx.translate(size / 2, size / 2);
-            // Note : le couvercle est retourné autour de l'axe X en vue Fermé/Éclaté, on corrige le miroir vertical
             ctx.scale(1, -1);
             ctx.rotate((rotDeg * Math.PI) / 180);
 
@@ -1363,7 +1558,6 @@
                 const a = imgData[i * 4 + 3] / 255;
 
                 if (markType === 'text') {
-                    // Courbe en S serrée pour garder des flancs quasi-verticaux tout en lissant l'anti-aliasing
                     rawMap[i] = a < 0.25 ? 0 : (a > 0.75 ? 1 : (a - 0.25) / 0.5);
                 } else {
                     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -1372,7 +1566,6 @@
                 }
             }
 
-            // En mode Contour sur un logo/image, extraction morphologique des bords (dilatation - érosion)
             if (isOutline && markType === 'logo') {
                 const edgeMap = new Float32Array(size * size);
                 const rad = Math.max(3, Math.min(48, Math.round(strokePx * 0.55)));
@@ -1409,7 +1602,6 @@
             const nz = (z / maxRadius) * 0.5 + 0.5;
             if (nx < 0 || nx >= 1 || nz < 0 || nz >= 1) return 0;
 
-            // Interpolation bilinéaire douce pour éviter les effets d'escalier
             const fx = nx * (res - 1);
             const fz = nz * (res - 1);
             const x0 = Math.floor(fx);
@@ -1454,22 +1646,16 @@
             return 0;
         }
 
-        // Profil de filetage trapézoïdal 45° à droite (vissage horaire standard, imprimable sans support)
         function getThreadProfile(theta, yRel, zoneH, pitch, depth) {
             if (yRel < 0 || yRel > zoneH || zoneH <= 0) return 0;
-            // Fondu progressif aux extrémités du filet pour un engagement fluide
             const fadeDist = Math.min(pitch * 0.45, zoneH * 0.25);
             let env = 1.0;
             if (yRel < fadeDist) env = yRel / fadeDist;
             else if (yRel > zoneH - fadeDist) env = (zoneH - yRel) / fadeDist;
 
-            // Dans le repère (x = cos(theta), y = hauteur, z = sin(theta)), une rotation horaire vue de dessus
-            // correspond à une augmentation de theta. Pour que la crête monte quand on dévisse (anti-horaire, -theta),
-            // la phase doit additionner (yRel / pitch) + (theta / 2π).
             const phase = ((yRel / pitch) + (theta / (Math.PI * 2))) % 1;
             const p = phase < 0 ? phase + 1 : phase;
 
-            // Onde trapézoïdale symétrique
             let wave = 0;
             if (p < 0.15) wave = 0;
             else if (p < 0.35) wave = (p - 0.15) / 0.20;
@@ -1480,7 +1666,6 @@
             return wave * depth * env;
         }
 
-        // Construction d'un solide fermé (Manifold) par révolution paramétrique
         function buildManifoldVessel({ radialSegs, heightSegs, totalHeight, bottomThickness, getRadii, getColor, getBottomYOffset }) {
             const positions = [];
             const colors = [];
@@ -1491,7 +1676,6 @@
             const innerRings = heightSegs + 1;
             const innerHeight = Math.max(1, totalHeight - bottomThickness);
 
-            // 1. Anneaux extérieurs (de y = 0 jusqu'à y = totalHeight)
             for (let j = 0; j < outerRings; j++) {
                 const v = j / heightSegs;
                 const y = v * totalHeight;
@@ -1505,7 +1689,6 @@
                 }
             }
 
-            // 2. Anneaux intérieurs (de y = totalHeight jusqu'à y = bottomThickness)
             const innerStartVertex = positions.length / 3;
             for (let j = 0; j < innerRings; j++) {
                 const v = j / heightSegs;
@@ -1520,7 +1703,6 @@
                 }
             }
 
-            // Triangles de la paroi extérieure
             for (let j = 0; j < heightSegs; j++) {
                 for (let i = 0; i < radialSegs; i++) {
                     const a = j * ringStride + i;
@@ -1532,7 +1714,6 @@
                 }
             }
 
-            // Triangles de la paroi intérieure
             for (let j = 0; j < heightSegs; j++) {
                 for (let i = 0; i < radialSegs; i++) {
                     const a = innerStartVertex + j * ringStride + i;
@@ -1544,7 +1725,6 @@
                 }
             }
 
-            // Lèvre supérieure reliant le dernier anneau extérieur au premier anneau intérieur
             const topOuterStart = heightSegs * ringStride;
             const topInnerStart = innerStartVertex;
             for (let i = 0; i < radialSegs; i++) {
@@ -1556,27 +1736,22 @@
                 indices.push(b, c, d);
             }
 
-            // Disque du fond extérieur (y = 0) - grille cartésienne haute précision projetée sur le disque si gravure/logo présent
             const cBot = getColor ? getColor(0, 0) : new THREE.Color(0x94a3b8);
             if (getBottomYOffset) {
                 const gridN = 320;
                 const halfN = gridN / 2;
                 const capStartIdx = positions.length / 3;
 
-                // Créer une grille cartésienne régulière déformée sur le cercle exact (pour éviter les crénelages radiaux sur les lettres)
                 for (let gz = 0; gz <= gridN; gz++) {
-                    const vz = (gz - halfN) / halfN; // -1 à +1
+                    const vz = (gz - halfN) / halfN;
                     for (let gx = 0; gx <= gridN; gx++) {
-                        const vx = (gx - halfN) / halfN; // -1 à +1
-
-                        // Sur le pourtour exact du carré (max(|vx|,|vz|) == 1), on fait coïncider exactement les sommets avec les radialSegs du bord
+                        const vx = (gx - halfN) / halfN;
                         const maxAbs = Math.max(Math.abs(vx), Math.abs(vz));
                         let px = 0;
                         let pz = 0;
                         let frac = 0;
 
                         if (maxAbs > 0) {
-                            // Projection fluide carré -> disque préservant l'orthogonalité des lettres au centre
                             const sqX = vx * Math.sqrt(Math.max(0, 1 - (vz * vz) / 2));
                             const sqZ = vz * Math.sqrt(Math.max(0, 1 - (vx * vx) / 2));
                             const theta = Math.atan2(sqZ, sqX);
@@ -1611,7 +1786,6 @@
                         const b = a + 1;
                         const c = capStartIdx + (gz + 1) * strideG + gx;
                         const d = c + 1;
-                        // Triangulation adaptative selon la diagonale de plus faible pente pour des arêtes de lettres ultra-nettes
                         const ya = positions[a * 3 + 1];
                         const yb = positions[b * 3 + 1];
                         const yc = positions[c * 3 + 1];
@@ -1626,14 +1800,12 @@
                     }
                 }
 
-                // Fermer hermétiquement le contour circulaire entre le bord de la grille (maxAbs == 1) et le premier anneau de la paroi (j = 0)
                 const rimLoop = [];
                 for (let gx = 0; gx < gridN; gx++) rimLoop.push(capStartIdx + gx);
                 for (let gz = 0; gz < gridN; gz++) rimLoop.push(capStartIdx + gz * strideG + gridN);
                 for (let gx = gridN; gx > 0; gx--) rimLoop.push(capStartIdx + gridN * strideG + gx);
                 for (let gz = gridN; gz > 0; gz--) rimLoop.push(capStartIdx + gz * strideG);
 
-                // Associer chaque segment du pourtour de la grille au sommet le plus proche de l'anneau j = 0 (étanche STL)
                 function nearestOuterIdx(vIdx) {
                     const x = positions[vIdx * 3];
                     const z = positions[vIdx * 3 + 2];
@@ -1666,7 +1838,6 @@
                 }
             }
 
-            // Centre du fond intérieur (y = bottomThickness) — toujours strictement plat (0 déformation)
             const bottomInCenterIdx = positions.length / 3;
             const cInBot = getColor ? getColor(0, bottomThickness) : new THREE.Color(0x94a3b8);
             positions.push(0, bottomThickness, 0);
@@ -1684,7 +1855,6 @@
             return geom;
         }
 
-        // Calcul exact du volume (en mm³) et de l'aire de surface (en mm²) d'un maillage fermé (Manifold)
         function computeMeshMetrics(geom) {
             if (!geom || !geom.attributes.position) return { volumeMm3: 0, areaMm2: 0 };
             const pos = geom.attributes.position;
@@ -1709,11 +1879,9 @@
                 v1.fromBufferAttribute(pos, i1);
                 v2.fromBufferAttribute(pos, i2);
 
-                // Volume signé du tétraèdre (v0, v1, v2, origine)
                 cross.crossVectors(v1, v2);
                 signedVol6 += v0.dot(cross);
 
-                // Aire du triangle
                 e1.subVectors(v1, v0);
                 e2.subVectors(v2, v0);
                 cross.crossVectors(e1, e2);
@@ -1738,7 +1906,6 @@
             const jarM = computeMeshMetrics(jarGeo);
             const lidM = computeMeshMetrics(lidGeo);
 
-            // Profil officiel Bambu Studio : "0.20mm Standard @BBL A1" / "@BBL A1M" (buse 0.40 mm)
             const layerH = 0.20;
             const lineWidth = 0.42;
             const wallLoops = 2;
@@ -1755,7 +1922,6 @@
                 const innerAndInfillVol = (shellVol * 0.52) + infillVol;
 
                 const extrusionTimeSec = (outerWallVol / 7.5) + (innerAndInfillVol / 14.5) + 25;
-
                 const layers = Math.ceil(pieceHeight / layerH);
                 const travelAndLayerSec = layers * 0.65;
 
@@ -1768,13 +1934,12 @@
             const jarStats = slicePieceMetrics(jarM, jarHeight);
             const lidStats = slicePieceMetrics(lidM, actualLidH);
 
-            const plaDensityGPerMm3 = 0.00124; // PLA Bambu Basic (1.24 g/cm³)
+            const plaDensityGPerMm3 = 0.00124;
             const jarGrams = jarStats.plasticMm3 * plaDensityGPerMm3;
             const lidGrams = lidStats.plasticMm3 * plaDensityGPerMm3;
             const totalGrams = jarGrams + lidGrams;
 
             const prepSeconds = 390;
-
             const interPartTravelSec = currentViewMode === 'plate' ? Math.ceil(Math.min(jarHeight, actualLidH) / layerH) * 0.35 : 0;
             const totalSeconds = prepSeconds + jarStats.printSeconds + lidStats.printSeconds + interPartTravelSec;
             const totalMinutes = totalSeconds / 60;
@@ -1796,7 +1961,6 @@
             }
         }
 
-        // Calcul géométrique exact de la surface de coupe (tranche d'un maillage fermé selon plane)
         function buildExactCrossSectionGeometry(mesh, plane) {
             if (!mesh || !mesh.geometry) return new THREE.BufferGeometry();
             mesh.updateMatrixWorld(true);
@@ -2000,7 +2164,6 @@
             const lidTexFreq = parseFloat(document.getElementById('inp-lid-tex-freq').value);
             const lidTwistAngle = parseFloat(document.getElementById('inp-lid-twist').value);
 
-            // Garde-fous géométriques anti-conflit
             const outerRadius = outerDiameter / 2;
             const safeWallThickness = Math.min(wallThickness, outerRadius * 0.25);
             const maxSafeThreadDepth = Math.max(0.4, (outerRadius - safeWallThickness * 2 - clearance - 3) * 0.5);
@@ -2017,7 +2180,6 @@
             const neckInnerRadius = Math.max(3, neckOuterRadius - safeWallThickness);
             const bodyInnerRadius = Math.max(neckInnerRadius, outerRadius - safeWallThickness);
 
-            // Pré-calcul des bornes verticales de chaque section
             const totalWeight = state.sections.reduce((acc, s) => acc + s.weight, 0) || 1;
             let cursorY = 0;
             const computedSections = state.sections.map((s) => {
@@ -2033,7 +2195,6 @@
                 return obj;
             });
 
-            // Calcul exact des dimensions intérieures utiles et du volume disponible (en mm³ -> mL)
             const innerHeightMm = Math.max(1, jarHeight - safeWallThickness);
             const neckInnerDiamMm = neckInnerRadius * 2;
             const innerSamples = 120;
@@ -2085,29 +2246,12 @@
             const avgInnerDiamMm = (sumInnerRadius / innerSamples) * 2;
             const availableMl = innerVolumeMm3 / 1000;
 
-            const elInnerW = document.getElementById('val-inner-width');
-            const elInnerH = document.getElementById('val-inner-height');
-            const elInnerV = document.getElementById('val-inner-volume');
-            if (elInnerW && elInnerH && elInnerV) {
-                elInnerW.textContent = `${formatDim(avgInnerDiamMm)} / ${formatDim(neckInnerDiamMm)}`;
-                elInnerH.textContent = formatDim(innerHeightMm);
-                if (state.unit === 'in') {
-                    const flOz = availableMl * 0.033814;
-                    elInnerV.textContent = `${availableMl.toFixed(0)} mL (${flOz.toFixed(1)} fl oz)`;
-                } else {
-                    elInnerV.textContent = availableMl >= 1000
-                        ? `${availableMl.toFixed(0)} mL (${(availableMl / 1000).toFixed(2)} L)`
-                        : `${availableMl.toFixed(0)} mL`;
-                }
-            }
-
             const radialSegs = 144;
             const lidMarkType = document.getElementById('inp-lid-mark-type').value;
             const lidRadialSegs = lidMarkType !== 'none' ? 288 : 144;
             const jarHeightSegs = Math.min(260, Math.max(90, Math.round(jarHeight * 1.6)));
             const lidHeightSegs = Math.min(120, Math.max(48, Math.round(lidHeight * 2.2)));
 
-            // --- 1. BOCAL ---
             const jarGeo = buildManifoldVessel({
                 radialSegs,
                 heightSegs: jarHeightSegs,
@@ -2115,7 +2259,6 @@
                 bottomThickness: safeWallThickness,
                 getColor: (u, y) => {
                     if (y >= bodyHeight) {
-                        // Le goulot prend automatiquement la couleur de la section supérieure
                         return computedSections[computedSections.length - 1].threeColor;
                     }
                     const sec = computedSections.find(s => y >= s.y0 && y <= s.y1 + 0.001) || computedSections[computedSections.length - 1];
@@ -2128,7 +2271,6 @@
 
                     if (y <= bodyHeight) {
                         const vBody = y / bodyHeight;
-                        // Courbe de silhouette globale (s'annule aux extrémités pour respecter la base et l'épaulement)
                         let silOffset = 0;
                         if (silhouette === 'amphora') {
                             silOffset = Math.sin(vBody * Math.PI) * silAmp;
@@ -2140,7 +2282,6 @@
                             silOffset = vBody < 0.78 ? silAmp : silAmp * (1 - (vBody - 0.78) / 0.22);
                         }
 
-                        // Trouver la section active et calculer la transition douce entre largeurs
                         let idx = computedSections.findIndex(s => y >= s.y0 && y <= s.y1 + 0.001);
                         if (idx === -1) idx = computedSections.length - 1;
                         const sec = computedSections[idx];
@@ -2149,20 +2290,17 @@
                         let secWidthOffset = sec.radialOffset;
                         const transZone = Math.min(4.5, sec.height * 0.25);
 
-                        // Transition vers la section précédente
                         if (idx > 0 && (y - sec.y0) < transZone) {
                             const prev = computedSections[idx - 1];
                             const t = 0.5 + 0.5 * ((y - sec.y0) / transZone);
                             secWidthOffset = prev.radialOffset * (1 - t) + sec.radialOffset * t;
                         }
-                        // Transition vers la section suivante (ou vers 0 en haut du corps pour rejoindre le couvercle)
                         if ((sec.y1 - y) < transZone) {
                             const nextOffset = (idx < computedSections.length - 1) ? computedSections[idx + 1].radialOffset : 0;
                             const t = 0.5 + 0.5 * ((sec.y1 - y) / transZone);
                             secWidthOffset = nextOffset * (1 - t) + sec.radialOffset * t;
                         }
 
-                        // Biseau / gorge de jonction entre sections
                         let seamBevel = 0;
                         if (sec.bevel > 0) {
                             if (idx > 0 && (y - sec.y0) < sec.bevel) {
@@ -2195,7 +2333,6 @@
                             rIn = rIn * (1 - t) + neckInnerRadius * t;
                         }
                     } else {
-                        // Goulot fileté (pas à droite standard)
                         const yNeck = y - bodyHeight;
                         const yThreadStart = (neckHeight - effectiveThreadZoneH) / 2;
                         const threadDisp = getThreadProfile(theta, yNeck - yThreadStart, effectiveThreadZoneH, effectivePitch, effectiveThreadDepth);
@@ -2207,17 +2344,37 @@
                 }
             });
 
-            // --- 2. COUVERCLE ---
             const axialGap = 0.4;
             const actualLidH = Math.max(lidHeight, neckHeight + safeWallThickness + axialGap);
-            // Rayon de crête interne du couvercle = rayon de fond du goulot + jeu mécanique
             const lidThreadCrestRadius = neckOuterRadius + clearance;
             const yThreadStartOnNeck = (neckHeight - effectiveThreadZoneH) / 2;
             const lidThreeColor = new THREE.Color(lidColorHex);
 
+            // Mise à jour des dimensions intérieures et de la hauteur totale fermée
+            const totalAssembledH = bodyHeight + actualLidH;
+            const elInnerW = document.getElementById('val-inner-width');
+            const elInnerH = document.getElementById('val-inner-height');
+            const elInnerV = document.getElementById('val-inner-volume');
+            const elAssembledH = document.getElementById('val-total-assembled');
+
+            if (elAssembledH) {
+                elAssembledH.textContent = t('assembledHeight')(formatDim(totalAssembledH));
+            }
+            if (elInnerW && elInnerH && elInnerV) {
+                elInnerW.textContent = `${formatDim(avgInnerDiamMm)} / ${formatDim(neckInnerDiamMm)}`;
+                elInnerH.textContent = formatDim(innerHeightMm);
+                if (state.unit === 'in') {
+                    const flOz = availableMl * 0.033814;
+                    elInnerV.textContent = `${availableMl.toFixed(0)} mL (${flOz.toFixed(1)} fl oz)`;
+                } else {
+                    elInnerV.textContent = availableMl >= 1000
+                        ? `${availableMl.toFixed(0)} mL (${(availableMl / 1000).toFixed(2)} L)`
+                        : `${availableMl.toFixed(0)} mL`;
+                }
+            }
+
             const rawMarkDepth = parseFloat(document.getElementById('inp-mark-depth').value) || 0.4;
             const isEngravingMode = (state.lidMarkMode === 'engrave' || state.lidMarkMode === 'outline');
-            // Garde-fou strict : en gravure/contour, conserver toujours au moins 1.0 mm (ou 55% de la paroi) de matière pleine sous le fond gravé
             const maxSafeEngraveDepth = Math.max(0.2, Math.min(safeWallThickness - 1.0, safeWallThickness * 0.45));
             const safeMarkDepth = isEngravingMode ? Math.min(rawMarkDepth, maxSafeEngraveDepth) : rawMarkDepth;
             const flatTopRadius = Math.max(4, outerRadius - lidBevel);
@@ -2233,7 +2390,6 @@
                 getBottomYOffset: lidMarkType !== 'none' ? (x, z) => {
                     const hNorm = sampleLidMarkHeight(x, z, flatTopRadius);
                     if (hNorm <= 0.01) return 0;
-                    // Uniquement appliqué sur la face extérieure (y=0) ; jamais sur la face intérieure (y=bottomThickness)
                     const disp = Math.min(hNorm * safeMarkDepth, safeWallThickness * 0.45);
                     return isEngravingMode ? disp : (-hNorm * safeMarkDepth);
                 } : null,
@@ -2244,12 +2400,6 @@
                     const texDisp = getTextureDisplacement(lidTexType, u, vLid, actualLidH, outerRadius, lidTexDepth, lidTexFreq, lidTwistAngle);
                     const rOut = Math.max(lidThreadCrestRadius + effectiveThreadDepth + 1.0, outerRadius + texDisp - topChamfer);
 
-                    // Après rotation de PI autour de X en vue Fermé :
-                    // y_monde = lidWorldY - y, et theta_monde = -theta.
-                    // En posant le couvercle à lidWorldY = bodyHeight + actualLidH,
-                    // y_monde - bodyHeight = actualLidH - y = yFromOpenEdge.
-                    // Pour que l'hélice interne épouse exactement l'hélice externe du goulot (theta_monde = -theta),
-                    // on évalue le profil à (-theta) et on creuse la gorge (+threadGroove) à partir du rayon de crête interne.
                     const yFromOpenEdge = actualLidH - y;
                     const threadGroove = getThreadProfile(-theta, yFromOpenEdge - yThreadStartOnNeck, effectiveThreadZoneH, effectivePitch, effectiveThreadDepth);
                     const entryChamfer = yFromOpenEdge < 1.2 ? (1.2 - yFromOpenEdge) * 0.6 : 0;
@@ -2259,7 +2409,6 @@
                 }
             });
 
-            // Nettoyage des anciens maillages
             if (jarMesh) { scene.remove(jarMesh); jarMesh.geometry.dispose(); }
             if (lidMesh) { scene.remove(lidMesh); lidMesh.geometry.dispose(); }
             if (jarCapMesh) { scene.remove(jarCapMesh); jarCapMesh.geometry.dispose(); jarCapMesh = null; }
@@ -2294,17 +2443,16 @@
             updatePositions(jarHeight, actualLidH, neckHeight, outerRadius, bodyHeight);
             updateClipPlane();
 
-            // Vérifier si le bocal (ou les 2 pièces côte à côte en vue Plateau 3D) dépasse le plateau choisi
             const pSize = state.plateSize || 256;
             const requiredSpan = currentViewMode === 'plate' ? (outerDiameter * 2 + 24) : outerDiameter;
             const statusEl = document.getElementById('status-text');
             const statusDot = statusEl.previousElementSibling;
             if (requiredSpan > pSize) {
                 statusEl.textContent = t('plateOverflow')(pSize);
-                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
             } else {
                 statusEl.textContent = `${t('statusReady')} • ${pSize}×${pSize} mm`;
-                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
             }
         }
 
@@ -2328,7 +2476,6 @@
                 const offset = outerRadius + 12;
                 jarMesh.position.set(-offset, 0, 0);
                 jarMesh.rotation.set(0, 0, 0);
-                // Sur le plateau 3D, le couvercle est posé à l'envers (y=0) prêt à imprimer sans support
                 lidMesh.rotation.set(0, 0, 0);
                 lidMesh.position.set(offset, 0, 0);
             }
@@ -2377,49 +2524,49 @@
 
             state.sections.forEach((sec, idx) => {
                 const card = document.createElement('div');
-                card.className = 'p-3 rounded-2xl bg-white/40 dark:bg-slate-950/35 border border-white/50 dark:border-white/10 space-y-2.5';
+                card.className = 'p-3 rounded-xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/15 space-y-2.5';
 
                 const showRemove = state.sections.length > 1;
                 const showTwist = sec.texType === 'twist';
 
                 card.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-slate-900 dark:text-white">${t('sectionLabel')} #${idx + 1}</span>
+                        <span class="font-semibold text-xs text-slate-900 dark:text-white">${t('sectionLabel')} #${idx + 1}</span>
                         <div class="flex items-center gap-2">
-                            <input type="color" data-idx="${idx}" class="sec-color w-6 h-6 rounded-lg cursor-pointer border-0 bg-transparent" value="${sec.color}">
-                            ${showRemove ? `<button type="button" data-idx="${idx}" class="sec-remove text-xs text-rose-500 hover:bg-rose-500/15 px-2 py-0.5 rounded-full font-bold transition" title="Supprimer">×</button>` : ''}
+                            <input type="color" data-idx="${idx}" aria-label="Couleur section ${idx + 1}" class="sec-color w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent" value="${sec.color}">
+                            ${showRemove ? `<button type="button" data-idx="${idx}" class="sec-remove w-7 h-7 flex items-center justify-center text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 rounded-full font-bold transition" title="Supprimer" aria-label="Supprimer section ${idx + 1}">×</button>` : ''}
                         </div>
                     </div>
 
                     ${state.sections.length > 1 ? `
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('secHeightPct')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${sec.weight}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('secHeightPct')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${sec.weight}</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-weight w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="10" max="100" step="5" value="${sec.weight}">
+                        <input type="range" data-idx="${idx}" class="sec-weight w-full" min="10" max="100" step="5" value="${sec.weight}">
                     </div>` : ''}
 
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('secWidthOffset')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${sec.radialOffset >= 0 ? '+' : ''}${formatDim(sec.radialOffset)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('secWidthOffset')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${sec.radialOffset >= 0 ? '+' : ''}${formatDim(sec.radialOffset)}</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-width w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="-15" max="25" step="0.5" value="${sec.radialOffset}">
+                        <input type="range" data-idx="${idx}" class="sec-width w-full" min="-15" max="25" step="0.5" value="${sec.radialOffset}">
                     </div>
 
                     ${state.sections.length > 1 ? `
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('secBevel')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${formatDim(sec.bevel)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('secBevel')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${formatDim(sec.bevel)}</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-bevel w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="0" max="6" step="0.5" value="${sec.bevel}">
+                        <input type="range" data-idx="${idx}" class="sec-bevel w-full" min="0" max="6" step="0.5" value="${sec.bevel}">
                     </div>` : ''}
 
                     <div>
-                        <label class="block text-[11px] text-slate-600 dark:text-slate-300 mb-1">${t('secTexture')}</label>
-                        <select data-idx="${idx}" class="sec-tex w-full p-1.5 rounded-xl liquid-input text-xs font-medium focus:outline-none focus:border-teal-500">
+                        <label class="block text-[11px] font-medium text-slate-700 dark:text-slate-200 mb-1">${t('secTexture')}</label>
+                        <select data-idx="${idx}" class="sec-tex w-full h-9 px-2 rounded-xl liquid-input text-xs font-medium focus:outline-none">
                             <option value="smooth" ${sec.texType === 'smooth' ? 'selected' : ''}>Lisse</option>
                             <option value="flutes" ${sec.texType === 'flutes' ? 'selected' : ''}>Cannelures verticales</option>
                             <option value="knurl" ${sec.texType === 'knurl' ? 'selected' : ''}>Moletage diamant</option>
@@ -2432,32 +2579,31 @@
                     ${sec.texType !== 'smooth' ? `
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('texDepth')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${formatDim(sec.texDepth)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('texDepth')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${formatDim(sec.texDepth)}</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-depth w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="0.1" max="3.5" step="0.1" value="${sec.texDepth}">
+                        <input type="range" data-idx="${idx}" class="sec-depth w-full" min="0.1" max="3.5" step="0.1" value="${sec.texDepth}">
                     </div>
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('texFreq')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${sec.texFreq}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('texFreq')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${sec.texFreq}</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-freq w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="6" max="72" step="2" value="${sec.texFreq}">
+                        <input type="range" data-idx="${idx}" class="sec-freq w-full" min="6" max="72" step="2" value="${sec.texFreq}">
                     </div>` : ''}
 
                     ${showTwist ? `
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 dark:text-slate-300">${t('twistAngle')}</span>
-                            <span class="font-mono font-bold text-teal-700 dark:text-teal-300">${sec.twistAngle}°</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-medium">${t('twistAngle')}</span>
+                            <span class="font-mono-tabular font-semibold text-teal-700 dark:text-teal-300">${sec.twistAngle}°</span>
                         </div>
-                        <input type="range" data-idx="${idx}" class="sec-twist w-full h-1.5 rounded-lg bg-slate-300/60 dark:bg-slate-700/70" min="-360" max="360" step="5" value="${sec.twistAngle}">
+                        <input type="range" data-idx="${idx}" class="sec-twist w-full" min="-360" max="360" step="5" value="${sec.twistAngle}">
                     </div>` : ''}
                 `;
                 containerEl.appendChild(card);
             });
 
-            // Attacher les écouteurs sur les contrôles de section
             containerEl.querySelectorAll('.sec-color').forEach(el => {
                 el.addEventListener('input', (e) => {
                     state.sections[+e.target.dataset.idx].color = e.target.value;
@@ -2529,6 +2675,8 @@
 
         function refreshLabelsAndValues() {
             document.getElementById('app-title').innerHTML = t('appTitleHtml');
+            document.getElementById('app-subtitle').textContent = t('appSubtitle');
+            document.getElementById('lbl-preset').textContent = t('presetLabel');
             document.getElementById('lbl-help-btn').textContent = t('helpBtn');
             document.getElementById('help-modal-title').textContent = t('helpTitle');
             document.getElementById('help-modal-body').innerHTML = t('helpHtml');
@@ -2600,7 +2748,11 @@
             document.getElementById('lbl-pref-plate').textContent = t('prefPlate');
             document.getElementById('btn-save-prefs').textContent = t('closeBtn');
 
-            // Mise à jour des valeurs formatées
+            document.getElementById('reset-modal-title').textContent = t('resetTitle');
+            document.getElementById('reset-modal-desc').textContent = t('resetDesc');
+            document.getElementById('btn-cancel-reset').textContent = t('cancelBtn');
+            document.getElementById('btn-confirm-reset').textContent = t('confirmResetBtn');
+
             document.getElementById('val-diameter').textContent = formatDim(+document.getElementById('inp-diameter').value);
             document.getElementById('val-jar-height').textContent = formatDim(+document.getElementById('inp-jar-height').value);
             document.getElementById('val-wall').textContent = formatDim(+document.getElementById('inp-wall').value);
@@ -2628,7 +2780,7 @@
         // ==========================================
         function buildColoredOBJString(entries) {
             const lines = [
-                '# Générateur de Bocal 3D - Export OBJ Multi-couleurs (Z-up)',
+                '# Le Potier 1.0 - Export OBJ Multi-couleurs (Z-up)',
                 '# Compatible Bambu Studio, OrcaSlicer, PrusaSlicer'
             ];
             let vertexOffset = 1;
@@ -2641,7 +2793,6 @@
 
                 lines.push(`o ${entry.name}`);
 
-                // 1. Écrire les sommets avec leurs couleurs RGB normalisées (v x y z r g b)
                 for (let i = 0; i < pos.count; i++) {
                     const x = pos.getX(i).toFixed(4);
                     const y = pos.getY(i).toFixed(4);
@@ -2652,7 +2803,6 @@
                     lines.push(`v ${x} ${y} ${z} ${r} ${g} ${b}`);
                 }
 
-                // 2. Regrouper les faces par couleur hexadécimale (groupes g color_XXXXXX pour sélection rapide dans le slicer)
                 const groupsByHex = new Map();
                 const triCount = index ? index.count / 3 : pos.count / 3;
 
@@ -2737,7 +2887,6 @@
             const exporter = new THREE.STLExporter();
             const exportScene = new THREE.Scene();
 
-            // Conversion Y-up (Three.js) -> Z-up (Cura, PrusaSlicer, Bambu Studio)
             const cloneGeom = mesh.geometry.clone();
             cloneGeom.rotateX(Math.PI / 2);
 
@@ -2796,14 +2945,20 @@
         // ==========================================
         // 8. ÉCOUTEURS D'ÉVÉNEMENTS & BOUCLE 3D
         // ==========================================
-        // Accordéons (fermés par défaut)
+        // Accordéons accessibles avec aria-expanded
         document.querySelectorAll('.accordion-trigger').forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = document.getElementById(btn.dataset.target);
                 const arrow = btn.querySelector('.accordion-arrow');
-                target.classList.toggle('open');
-                arrow.classList.toggle('open');
+                const isOpen = target.classList.toggle('open');
+                arrow.classList.toggle('open', isOpen);
+                btn.setAttribute('aria-expanded', String(isOpen));
             });
+        });
+
+        // Préréglages
+        document.getElementById('inp-preset').addEventListener('change', (e) => {
+            applyPreset(e.target.value);
         });
 
         // Contrôles principaux
@@ -2834,9 +2989,9 @@
             ['engrave', 'outline', 'emboss'].forEach(m => {
                 const btn = document.getElementById(`btn-mark-${m}`);
                 if (m === mode) {
-                    btn.className = 'py-1.5 rounded-full bg-gradient-to-b from-sky-400 to-teal-500 text-slate-950 shadow-sm transition';
+                    btn.className = 'min-h-[32px] rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
                 } else {
-                    btn.className = 'py-1.5 rounded-full transition text-slate-700 dark:text-slate-200';
+                    btn.className = 'min-h-[32px] rounded-lg transition text-slate-700 dark:text-slate-200';
                 }
             });
             document.getElementById('lid-mark-outline-wrap').classList.toggle('hidden', mode !== 'outline');
@@ -2875,7 +3030,6 @@
                         showToast('Fichier SVG invalide');
                         return;
                     }
-                    // Garantir des dimensions explicites pour la rasterisation haute résolution (2048 px)
                     if (!svgEl.getAttribute('viewBox') && svgEl.getAttribute('width') && svgEl.getAttribute('height')) {
                         const w = parseFloat(svgEl.getAttribute('width')) || 100;
                         const h = parseFloat(svgEl.getAttribute('height')) || 100;
@@ -2939,16 +3093,25 @@
             generateModels();
         });
 
-        // Modes de vue
+        // Modes de vue (Segmented Control)
         document.querySelectorAll('.view-mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.view-mode-btn').forEach(b => {
-                    b.className = 'view-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition';
+                    b.className = 'view-mode-btn min-h-[32px] px-3.5 py-1 rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition';
+                    b.setAttribute('aria-pressed', 'false');
                 });
-                btn.className = 'view-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+                btn.className = 'view-mode-btn min-h-[32px] px-3.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+                btn.setAttribute('aria-pressed', 'true');
                 currentViewMode = btn.dataset.mode;
                 generateModels();
             });
+        });
+
+        // Recentrer caméra 3D
+        document.getElementById('btn-reset-camera').addEventListener('click', () => {
+            camera.position.copy(defaultCamPos);
+            controls.target.copy(defaultCamTarget);
+            controls.update();
         });
 
         // Filaire & Coupe
@@ -2961,19 +3124,41 @@
         document.getElementById('inp-clip-pos').addEventListener('input', updateClipPlane);
         document.getElementById('inp-clip-rot').addEventListener('input', updateClipPlane);
 
-        // Préférences
+        // Modales (Réglages, Aide, Réinitialisation) & Touche Échap
         const prefsModal = document.getElementById('prefs-modal');
+        const helpModal = document.getElementById('help-modal');
+        const resetModal = document.getElementById('reset-modal');
+
         document.getElementById('btn-prefs').addEventListener('click', () => prefsModal.classList.remove('hidden'));
         document.getElementById('btn-close-prefs').addEventListener('click', () => prefsModal.classList.add('hidden'));
         document.getElementById('btn-save-prefs').addEventListener('click', () => prefsModal.classList.add('hidden'));
+        prefsModal.addEventListener('click', (e) => { if (e.target === prefsModal) prefsModal.classList.add('hidden'); });
 
-        // Aide
-        const helpModal = document.getElementById('help-modal');
         document.getElementById('btn-help').addEventListener('click', () => helpModal.classList.remove('hidden'));
         document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
         document.getElementById('btn-close-help-bottom').addEventListener('click', () => helpModal.classList.add('hidden'));
-        helpModal.addEventListener('click', (e) => {
-            if (e.target === helpModal) helpModal.classList.add('hidden');
+        helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => resetModal.classList.remove('hidden'));
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => resetModal.classList.add('hidden'));
+        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) resetModal.classList.add('hidden'); });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+            document.getElementById('inp-preset').value = 'custom';
+            document.getElementById('inp-lid-mark-type').value = 'none';
+            document.getElementById('lid-mark-controls').classList.add('hidden');
+            state.lidLogoImage = null;
+            state.lidLogoMap = null;
+            applyPreset('custom');
+            resetModal.classList.add('hidden');
+            showToast('Paramètres réinitialisés');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                prefsModal.classList.add('hidden');
+                helpModal.classList.add('hidden');
+                resetModal.classList.add('hidden');
+            }
         });
 
         document.getElementById('pref-theme').addEventListener('change', (e) => {
@@ -2983,6 +3168,7 @@
         document.getElementById('pref-lang').addEventListener('change', (e) => {
             state.lang = e.target.value;
             refreshLabelsAndValues();
+            generateModels();
         });
         document.getElementById('pref-unit').addEventListener('change', (e) => {
             state.unit = e.target.value;
